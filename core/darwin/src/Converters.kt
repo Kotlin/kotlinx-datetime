@@ -29,10 +29,6 @@ public fun Instant.toNSDate(): NSDate {
     return NSDate.dateWithTimeIntervalSince1970(secs)
 }
 
-@PublishedApi
-@Suppress("DEPRECATION_ERROR")
-internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toNSDate()
-
 /**
  * Converts the [NSDate] to the corresponding [Instant].
  *

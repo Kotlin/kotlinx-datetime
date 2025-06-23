@@ -266,23 +266,6 @@ public abstract class TimeZone {
     public fun Instant.toLocalDateTime(): LocalDateTime = toLocalDateTime(this@TimeZone)
 
     /**
-     * Return the civil datetime value that this instant has in the time zone provided as an implicit receiver.
-     *
-     * Note that while this conversion is unambiguous, the inverse ([LocalDateTime.toInstant])
-     * is not necessarily so.
-     *
-     * @see LocalDateTime.toInstant
-     * @see Instant.offsetIn
-     * @throws DateTimeArithmeticException if this value is too large to fit in [LocalDateTime].
-     */
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
-        replaceWith = ReplaceWith("this.toStdlibInstant().toLocalDateTime()")
-    )
-    public fun kotlinx.datetime.Instant.toLocalDateTime(): LocalDateTime = toStdlibInstant().toLocalDateTime()
-
-    /**
      * @suppress
      */
     @Suppress("DEPRECATION_ERROR")
@@ -400,14 +383,6 @@ public typealias ZoneOffset = FixedOffsetTimeZone
 context(timeZone: TimeZone)
 public fun Instant.offset(): UtcOffset = timeZone.offsetAt(this)
 
-@Suppress("DEPRECATION_ERROR")
-@Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-    level = DeprecationLevel.ERROR,
-    replaceWith = ReplaceWith("this.offsetAt(instant.toStdlibInstant())")
-)
-public fun TimeZone.offsetAt(instant: kotlinx.datetime.Instant): UtcOffset =
-    offsetAt(instant.toStdlibInstant())
-
 /**
  * Returns a civil datetime value that this instant has in the specified [timeZone].
  *
@@ -439,14 +414,6 @@ public fun Instant.toLocalDateTime(timeZone: TimeZone): LocalDateTime = try {
 context(timeZone: TimeZone)
 public fun Instant.toLocalDateTime(): LocalDateTime = toLocalDateTime(timeZone)
 
-@Suppress("DEPRECATION_ERROR")
-@Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-    level = DeprecationLevel.WARNING,
-    replaceWith = ReplaceWith("this.toStdlibInstant().toLocalDateTime(timeZone)")
-)
-public fun kotlinx.datetime.Instant.toLocalDateTime(timeZone: TimeZone): LocalDateTime =
-    toStdlibInstant().toLocalDateTime(timeZone)
-
 /**
  * Returns a civil datetime value that this instant has in the specified [UTC offset][offset].
  *
@@ -459,14 +426,6 @@ public fun kotlinx.datetime.Instant.toLocalDateTime(timeZone: TimeZone): LocalDa
  * @sample kotlinx.datetime.test.samples.TimeZoneSamples.instantToLocalDateTimeInOffset
  */
 internal expect fun Instant.toLocalDateTime(offset: UtcOffset): LocalDateTime
-
-@Suppress("DEPRECATION_ERROR")
-@Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-    level = DeprecationLevel.WARNING,
-    replaceWith = ReplaceWith("this.toStdlibInstant().toLocalDateTime(offset)")
-)
-public fun kotlinx.datetime.Instant.toLocalDateTime(offset: UtcOffset): LocalDateTime =
-    toStdlibInstant().toLocalDateTime(offset)
 
 /**
  * Finds the offset from UTC the specified [timeZone] has at this instant of physical time.
@@ -482,14 +441,6 @@ public fun kotlinx.datetime.Instant.toLocalDateTime(offset: UtcOffset): LocalDat
  */
 public fun Instant.offsetIn(timeZone: TimeZone): UtcOffset =
     timeZone.offsetAt(this)
-
-@Suppress("DEPRECATION_ERROR")
-@Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-    level = DeprecationLevel.WARNING,
-    replaceWith = ReplaceWith("this.toStdlibInstant().offsetIn(timeZone)")
-)
-public fun kotlinx.datetime.Instant.offsetIn(timeZone: TimeZone): UtcOffset =
-    timeZone.offsetAt(toStdlibInstant())
 
 /**
  * Returns an instant that corresponds to this civil datetime value in the specified [timeZone].
@@ -750,3 +701,4 @@ internal fun localDateTimeToInstantLenient(
         handler.resolveDateTime(dateTime, offsetInfo, actualPreferred)
     }
 }
+
