@@ -16,7 +16,7 @@ internal class TzdbInRegistry: TimeZoneDatabase {
     // When Kotlin/Native drops support for Windows 7, we should investigate moving to the ICU.
     private val windowsToRules: Map<String, TimeZoneRules> = buildMap {
         processTimeZonesInRegistry { name, recurring, historic ->
-            val recurringRules = RecurringZoneRules(recurring.transitions, recurring.standardOffset)
+            val recurringRules = recurring.transitions?.let { RecurringZoneRules(it, recurring.standardOffset) }
             val rules = run {
                 val offsets = mutableListOf<UtcOffset>()
                 val standardOffsets = mutableListOf<UtcOffset>()
@@ -343,7 +343,7 @@ private fun SYSTEMTIME.toMonthDayTime(): MonthDayTime {
 }
 
 private sealed interface PerYearZoneRulesData {
-    val transitions: List<RecurringZoneRules.Rule<MonthDayTime>>
+    val transitions: List<RecurringZoneRules.Rule<MonthDayTime>>?
     fun offsetAtYearStart(): UtcOffset
     val standardOffset: UtcOffset
 }
@@ -351,8 +351,8 @@ private sealed interface PerYearZoneRulesData {
 private class PerYearZoneRulesDataWithoutTransitions(
     override val standardOffset: UtcOffset
 ) : PerYearZoneRulesData {
-    override val transitions: List<RecurringZoneRules.Rule<MonthDayTime>>
-        get() = emptyList()
+    override val transitions: List<RecurringZoneRules.Rule<MonthDayTime>>?
+        get() = null
 
     override fun offsetAtYearStart(): UtcOffset = standardOffset
 
