@@ -67,7 +67,7 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
         return UtcOffset(seconds = offsetSeconds.convert())
     }
 
-    public override fun toString(): String = id
+    public override fun toString(): String = "$id[FoundationTimeZone, version ${NSTimeZone.timeZoneDataVersion}]"
 
     public override fun equals(other: Any?): Boolean =
         other === this || other is DarwinTimeZone && id == other.id
