@@ -6,10 +6,12 @@
 package kotlinx.datetime.test
 
 import kotlinx.datetime.*
+import kotlinx.datetime.testing.*
 import kotlin.time.Instant
 import kotlin.test.*
 
 actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE
+actual val STANDARD_OFFSET_INFO_PRECISION = StandardOffsetInfoPrecision.ACCURATE
 
 class TimeZoneJvmTest {
     // Freely change this test. Any `toString()` implementation that includes the id is permitted by the contract.

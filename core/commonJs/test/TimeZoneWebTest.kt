@@ -6,10 +6,12 @@
 package kotlinx.datetime.test
 
 import kotlinx.datetime.*
+import kotlinx.datetime.testing.*
 import kotlin.time.Instant
 import kotlin.test.*
 
 actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.fromEpochSeconds(Int.MAX_VALUE.toLong())
+actual val STANDARD_OFFSET_INFO_PRECISION = StandardOffsetInfoPrecision.ABSENT
 
 class TimeZoneWebTest {
     // Freely change this test. Any `toString()` implementation that includes the id is permitted by the contract.
