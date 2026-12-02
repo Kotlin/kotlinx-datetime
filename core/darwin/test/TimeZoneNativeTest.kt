@@ -301,6 +301,7 @@ class TimeZoneNativeTest {
         assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Berlin")!!, europeBerlinBehavior)
         assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Australia/Sydney")!!, australiaSydneyBehavior)
         assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Moscow")!!, europeMoscowBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/London")!!, europeLondonBehavior)
     }
 
     // Freely change this test. Any `toString()` implementation that includes the id is permitted by the contract.
