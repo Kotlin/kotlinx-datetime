@@ -297,22 +297,10 @@ class TimeZoneNativeTest {
 
     @Test
     fun checkKnownTimezoneDatabaseRecords() {
-        assertTimeZoneHasBehavior(
-            timeZoneByIdFoundationOrNull("America/New_York")!!,
-            americaNewYorkBehavior.limit(RELIABLE_TRANSITIONS)
-        )
-        assertTimeZoneHasBehavior(
-            timeZoneByIdFoundationOrNull("Europe/Berlin")!!,
-            europeBerlinBehavior.limit(RELIABLE_TRANSITIONS)
-        )
-        assertTimeZoneHasBehavior(
-            timeZoneByIdFoundationOrNull("Australia/Sydney")!!,
-            australiaSydneyBehavior.limit(RELIABLE_TRANSITIONS)
-        )
-        assertTimeZoneHasBehavior(
-            timeZoneByIdFoundationOrNull("Europe/Moscow")!!,
-            europeMoscowBehavior.limit(RELIABLE_TRANSITIONS)
-        )
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("America/New_York")!!, americaNewYorkBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Berlin")!!, europeBerlinBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Australia/Sydney")!!, australiaSydneyBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Moscow")!!, europeMoscowBehavior)
     }
 }
 

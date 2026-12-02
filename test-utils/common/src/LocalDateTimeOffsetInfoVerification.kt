@@ -28,7 +28,7 @@ class TimeZoneObservableBehavior(
                 infoEndsAtLastTransition = infoEndsAtLastTransition && !cutAbove,
                 types = types, // don't bother filtering out types that we no longer need
                 transitions = transitions
-                    .dropWhile { it.transitionInstant >= transitionRange.start }
+                    .dropWhile { it.transitionInstant < transitionRange.start }
                     .takeWhile { it.transitionInstant <= transitionRange.endInclusive },
             )
         }
