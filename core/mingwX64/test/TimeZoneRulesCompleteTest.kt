@@ -266,5 +266,7 @@ private data class Mismatch(
     val instant: Instant,
 )
 
-actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE
+// 2010 is the boundary of accurate historical data (credit: https://stackoverflow.com/a/70726835)
+actual val RELIABLE_TRANSITIONS = Instant.parse("2010-01-01T00:00:00Z")..Instant.DISTANT_FUTURE
 actual val STANDARD_OFFSET_INFO_PRECISION = StandardOffsetInfoPrecision.SPLIT_BY_YEAR_BOUNDARIES
+
