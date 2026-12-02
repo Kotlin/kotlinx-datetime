@@ -180,11 +180,15 @@ internal class TimeZoneRules(
             }
         }
         while (index > 0) {
-            yield(LocalDateTimeOffsetInfo.Transition(
-                Instant.fromEpochSeconds(transitionEpochSeconds[index - 1]),
-                offsets[index - 1],
-                offsets[index],
-            ))
+            val offsetBefore = offsets[index - 1]
+            val offsetAfter = offsets[index]
+            if (offsetAfter != offsetBefore) {
+                yield(LocalDateTimeOffsetInfo.Transition(
+                    Instant.fromEpochSeconds(transitionEpochSeconds[index - 1]),
+                    offsetBefore,
+                    offsetAfter,
+                ))
+            }
             --index
         }
     }

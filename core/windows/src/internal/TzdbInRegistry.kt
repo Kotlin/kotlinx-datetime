@@ -276,6 +276,9 @@ private class RegistryTimeZoneInfoBuffer private constructor(
         val daylightOffset = UtcOffset(minutes = -(daylightBias + bias))
         val changeToDst = daylightDate.toMonthDayTime()
         val changeToStd = standardDate.toMonthDayTime()
+        if (standardOffset == daylightOffset) {
+            return PerYearZoneRulesDataWithoutTransitions(standardOffset)
+        }
         return PerYearZoneRulesDataWithTransitions(standardOffset, daylightOffset, changeToDst, changeToStd)
     }
 }

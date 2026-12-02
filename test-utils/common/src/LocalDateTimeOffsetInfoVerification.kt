@@ -253,12 +253,54 @@ val europeMoscowBehavior by lazy {
     )
 }
 
+val europeLondonBehavior by lazy {
+    TimeZoneObservableBehavior(
+        infoStartsAtFirstTransition = false,
+        infoEndsAtLastTransition = false,
+        types = listOf(
+            TimeZoneObservableBehavior.Type(UtcOffset(0), isDst = false),
+            TimeZoneObservableBehavior.Type(UtcOffset(1), isDst = true),
+            TimeZoneObservableBehavior.Type(UtcOffset(1), isDst = false),
+        ),
+        transitions = listOf(
+            TimeZoneObservableBehavior.Transition(Instant.parse("1965-10-24T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1966-03-20T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1966-10-23T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1967-03-19T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1967-10-29T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1968-02-18T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1968-10-26T23:00:00Z"), 1, 2),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1971-10-31T02:00:00Z"), 2, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1972-03-19T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1972-10-29T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1973-03-18T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1973-10-28T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1974-03-17T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1974-10-27T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1975-03-16T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1975-10-26T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1976-03-21T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1976-10-24T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1977-03-20T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1977-10-23T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1978-03-19T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1978-10-29T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1979-03-18T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1979-10-28T02:00:00Z"), 1, 0),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1980-03-16T02:00:00Z"), 0, 1),
+            TimeZoneObservableBehavior.Transition(Instant.parse("1980-10-26T02:00:00Z"), 1, 0),
+        )
+    )
+}
+
 fun assertTimeZoneHasBehavior(
     timeZone: TimeZone,
     behavior: TimeZoneObservableBehavior,
 ) {
-    val knownTransitions = behavior.transitions.map {
-        Transition(it.transitionInstant, behavior.types[it.before].offset, behavior.types[it.after].offset)
+    val knownTransitions = behavior.transitions.mapNotNull {
+        val offsetBefore = behavior.types[it.before].offset
+        val offsetAfter = behavior.types[it.after].offset
+        if (offsetBefore == offsetAfter) null else Transition(it.transitionInstant, offsetBefore, offsetAfter)
     }
     // Check transitions:
     for (transition in knownTransitions) {
