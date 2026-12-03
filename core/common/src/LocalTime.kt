@@ -39,10 +39,10 @@ import kotlin.jvm.JvmName
  *
  * ```
  * val time = LocalTime(13, 30)
- * val date = Clock.System.todayAt(TimeZone.currentSystemDefault())
- * val instant = time.atDate(date).toInstant(TimeZone.currentSystemDefault())
+ * val date = Clock.System.todayAt(TimeZoneContext.System.currentTimeZone())
+ * val instant = time.atDate(date).toInstant(TimeZoneContext.System.currentTimeZone())
  * val instantThreeHoursLater = instant.plus(3.hours)
- * val timeThreeHoursLater = instantThreeHoursLater.toLocalDateTime(TimeZone.currentSystemDefault()).time
+ * val timeThreeHoursLater = instantThreeHoursLater.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).time
  * ```
  *
  * Since this pattern is extremely verbose and difficult to get right, it is recommended to work exclusively
@@ -401,7 +401,7 @@ public fun LocalTime.format(format: DateTimeFormat<LocalTime>): String = format.
 /**
  * @suppress
  */
-@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalTime.parse(this)"), DeprecationLevel.WARNING)
+@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalTime.parse(this)"), DeprecationLevel.ERROR)
 public fun String.toLocalTime(): LocalTime = LocalTime.parse(this)
 
 /**
@@ -419,7 +419,7 @@ public fun LocalTime.atDate(year: Int, month: Int, day: Int): LocalDateTime =
 @Deprecated(
     "Use the overload that accepts a 'month' and a 'day' instead",
     ReplaceWith("this.atDate(year = year, month = monthNumber, day = dayOfMonth)"),
-    DeprecationLevel.WARNING
+    DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution
@@ -443,7 +443,7 @@ public fun LocalTime.atDate(year: Int, month: Month, day: Int): LocalDateTime =
 @Deprecated(
     "Use the overload that accepts a 'month' and a 'day' instead",
     ReplaceWith("this.atDate(year = year, month = month, day = dayOfMonth)"),
-    DeprecationLevel.WARNING
+    DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution

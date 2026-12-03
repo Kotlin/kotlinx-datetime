@@ -3,6 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
+@file:Suppress("RETURN_VALUE_NOT_USED") // TODO: remove when play.kotlinlang.org supports `val _ = /*...*/`
 package kotlinx.datetime.test.samples
 
 import kotlinx.datetime.*
@@ -14,7 +15,7 @@ class MonthSamples {
     @Test
     fun usage() {
         // Providing different behavior based on what month it is today
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
         when (today.month) {
             Month.JANUARY -> check(today.month.number == 1)
             Month.FEBRUARY -> check(today.month.number == 2)

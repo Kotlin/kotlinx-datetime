@@ -53,7 +53,7 @@ import kotlin.jvm.JvmName
  * and the arithmetic on [Instant][kotlin.time.Instant] should be used.
  *
  * ```
- * val timeZone = TimeZone.of("Europe/Berlin")
+ * val timeZone = TimeZoneContext.System.get("Europe/Berlin")
  * val localDateTime = LocalDateTime(2021, 3, 27, 2, 16, 20)
  * val instant = localDateTime.toInstant(timeZone)
  *
@@ -341,7 +341,7 @@ public expect class LocalDateTime : Comparable<LocalDateTime> {
     public val year: Int
 
     /** @suppress */
-    @Deprecated("Use the 'month' property instead", ReplaceWith("month.number"), level = DeprecationLevel.WARNING)
+    @Deprecated("Use the 'month' property instead", ReplaceWith("month.number"), level = DeprecationLevel.ERROR)
     public val monthNumber: Int
 
     /**
@@ -359,7 +359,7 @@ public expect class LocalDateTime : Comparable<LocalDateTime> {
     public val day: Int
 
     /** @suppress */
-    @Deprecated("Use the 'day' property instead", ReplaceWith("day"), level = DeprecationLevel.WARNING)
+    @Deprecated("Use the 'day' property instead", ReplaceWith("day"), level = DeprecationLevel.ERROR)
     public val dayOfMonth: Int
 
     /**
@@ -428,7 +428,7 @@ public expect class LocalDateTime : Comparable<LocalDateTime> {
      * [Instant][kotlin.time.Instant] values.
      * Consider the following situation, where a later moment in time corresponds to an earlier [LocalDateTime] value:
      * ```
-     * val zone = TimeZone.of("Europe/Berlin")
+     * val zone = TimeZoneContext.System.get("Europe/Berlin")
      * val ldt1 = Clock.System.now().toLocalDateTime(zone) // 2021-10-31T02:16:20
      * // 45 minutes pass; clocks move back from 03:00 to 02:00 in the meantime
      * val ldt2 = Clock.System.now().toLocalDateTime(zone) // 2021-10-31T02:01:20
@@ -488,7 +488,7 @@ public expect fun LocalDateTime.Companion.parseOrNull(
 @Deprecated(
     "Use the constructor that accepts a 'month' and a 'day'",
     ReplaceWith("LocalDateTime(year = year, month = monthNumber, day = dayOfMonth, hour = hour, minute = minute, second = second, nanosecond = nanosecond)"),
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution
@@ -511,7 +511,7 @@ public fun LocalDateTime(
 @Deprecated(
     "Use the constructor that accepts a 'day'",
     ReplaceWith("LocalDateTime(year = year, month = month, day = dayOfMonth, hour = hour, minute = minute, second = second, nanosecond = nanosecond)"),
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution
@@ -541,5 +541,5 @@ public fun LocalDateTime.format(format: DateTimeFormat<LocalDateTime>): String =
 /**
  * @suppress
  */
-@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalDateTime.parse(this)"), DeprecationLevel.WARNING)
+@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalDateTime.parse(this)"), DeprecationLevel.ERROR)
 public fun String.toLocalDateTime(): LocalDateTime = LocalDateTime.parse(this)

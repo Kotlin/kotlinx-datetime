@@ -331,7 +331,7 @@ public sealed class DateTimePeriod {
                         parseException("Unexpected end of input; 'P' designator is required", i)
                     if (state == AFTER_T)
                         parseException("Unexpected end of input; at least one time component is required after 'T'", i)
-                    val daysTotal = when (val n = days.toLong() + weeks * 7) {
+                    val daysTotal = when (val n = days.toLong() + weeks.toLong() * 7) {
                         in Int.MIN_VALUE..Int.MAX_VALUE -> n.toInt()
                         else -> parseException("The total number of days under 'D' and 'W' designators should fit into an Int", 0)
                     }
@@ -474,7 +474,7 @@ public sealed class DateTimePeriod {
 /**
  * @suppress
  */
-@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("DateTimePeriod.parse(this)"), DeprecationLevel.WARNING)
+@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("DateTimePeriod.parse(this)"), DeprecationLevel.ERROR)
 public fun String.toDateTimePeriod(): DateTimePeriod = DateTimePeriod.parse(this)
 
 /**
@@ -574,13 +574,13 @@ public class DatePeriod internal constructor(
 /**
  * @suppress
  */
-@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("DatePeriod.parse(this)"), DeprecationLevel.WARNING)
+@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("DatePeriod.parse(this)"), DeprecationLevel.ERROR)
 public fun String.toDatePeriod(): DatePeriod = DatePeriod.parse(this)
 
 private class DateTimePeriodImpl(
-    internal override val totalMonths: Long,
+    override val totalMonths: Long,
     override val days: Int,
-    internal override val totalNanoseconds: Long,
+    override val totalNanoseconds: Long,
 ) : DateTimePeriod()
 
 private fun totalMonths(years: Int, months: Int): Long = (years.toLong() * 12 + months.toLong()).also {
@@ -667,7 +667,7 @@ public fun Duration.toDateTimePeriod(): DateTimePeriod = buildDateTimePeriod(tot
  */
 @Deprecated(
     "Adding periods is not a well-defined operation. See https://github.com/Kotlin/kotlinx-datetime/issues/381",
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 public operator fun DateTimePeriod.plus(other: DateTimePeriod): DateTimePeriod = buildDateTimePeriod(
     safeAdd(totalMonths, other.totalMonths),
@@ -685,7 +685,7 @@ public operator fun DateTimePeriod.plus(other: DateTimePeriod): DateTimePeriod =
  */
 @Deprecated(
     "Adding periods is not a well-defined operation. See https://github.com/Kotlin/kotlinx-datetime/issues/381",
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 public operator fun DatePeriod.plus(other: DatePeriod): DatePeriod = DatePeriod(
     safeAdd(totalMonths, other.totalMonths),

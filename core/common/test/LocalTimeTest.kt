@@ -6,8 +6,6 @@
 package kotlinx.datetime.test
 
 import kotlinx.datetime.*
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.internal.*
 import kotlin.math.*
 import kotlin.random.*
@@ -82,7 +80,7 @@ class LocalTimeTest {
 
     @Test
     fun constructInvalidTime() {
-        LocalTime(23, 59)
+        val _ = LocalTime(23, 59)
         assertFailsWith<IllegalArgumentException> { LocalTime(-1, 0) }
         assertFailsWith<IllegalArgumentException> { LocalTime(24, 0) }
         assertFailsWith<IllegalArgumentException> { LocalTime(0, -1) }

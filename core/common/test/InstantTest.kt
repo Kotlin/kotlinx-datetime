@@ -59,12 +59,12 @@ class InstantTest {
     fun instantToLocalDTConversion() {
         val now = Clock.System.now()
         println(now.toLocalDateTime(TimeZone.UTC))
-        println(now.toLocalDateTime(TimeZone.currentSystemDefault()))
+        println(now.toLocalDateTime(TimeZoneContext.System.currentTimeZone()))
     }
 
     @Test
     fun instantCalendarArithmetic() {
-        val zone = TimeZone.of("Europe/Berlin")
+        val zone = TimeZoneContext.System.get("Europe/Berlin")
 
         fun expectBetween(instant1: Instant, instant2: Instant, expected: Long, unit: DateTimeUnit) {
             assertEquals(expected, instant1.until(instant2, unit, zone), "i1.until(i2)")
@@ -111,7 +111,7 @@ class InstantTest {
         val instant5 = instant1.plus(period, zone)
         checkComponents(instant5.toLocalDateTime(zone), 2019, 10, 28, 3, 59)
         assertEquals(period, instant1.periodUntil(instant5, zone))
-        assertEquals(period, instant5.minus(instant1, zone))
+        assertEquals(period, instant5.periodFrom(instant1, zone))
         assertEquals(26.hours, instant5.minus(instant1))
         assertEquals(instant1.plus(1, DateTimeUnit.HOUR), instant5.minus(period, zone))
 
@@ -138,7 +138,7 @@ class InstantTest {
             DateTimeArithmeticException("test"),
             ArithmeticException("test"),
         )
-        val timeZone = TimeZone.of("Europe/Berlin")
+        val timeZone = TimeZoneContext.System.get("Europe/Berlin")
         val dayBeforeEndInstant = Instant.parse("2019-10-26T02:30:00+02:00")
         val monthBeforeEndInstant = Instant.parse("2019-09-27T02:30:00+02:00")
         val yearBeforeEndInstant = Instant.parse("2018-10-27T02:30:00+02:00")
@@ -146,7 +146,7 @@ class InstantTest {
         val endInstant = Instant.parse("2019-10-27T01:30:00+02:00")
         for (exception in predefinedExceptions) {
             val handler = MyHandler(exception)
-            fun test(block: () -> Unit) {
+            fun test(block: () -> Any?) {
                 assertSame(exception, assertFails { block() })
             }
             test { dayBeforeEndInstant.plus(DateTimePeriod(days = 1), timeZone, handler) }
@@ -156,7 +156,7 @@ class InstantTest {
             test { dayBeforeEndInstant.daysUntil(endInstant, timeZone, handler) }
             test { monthBeforeEndInstant.monthsUntil(endInstant, timeZone, handler) }
             test { yearBeforeEndInstant.yearsUntil(endInstant, timeZone, handler) }
-            test { endInstant.minus(dayBeforeEndInstant, timeZone, handler) }
+            test { endInstant.periodFrom(dayBeforeEndInstant, timeZone, handler) }
             test { dayBeforeEndInstant.plus(1, DateTimeUnit.DAY, timeZone, handler) }
             test { dayBeforeEndInstant.minus(-1, DateTimeUnit.DAY, timeZone, handler) }
             test { dayBeforeEndInstant.plus(1L, DateTimeUnit.DAY, timeZone, handler) }
@@ -204,7 +204,7 @@ class InstantTest {
 
     @Test
     fun instantOffset() {
-        val zone = TimeZone.of("Europe/Berlin")
+        val zone = TimeZoneContext.System.get("Europe/Berlin")
         val instant1 = LocalDateTime(2019, 10, 27, 2, 59, 0, 0).toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
         val ldt1 = instant1.toLocalDateTime(zone)
         val offset1 = instant1.offsetIn(zone)
@@ -224,21 +224,21 @@ class InstantTest {
         assertEquals(offset1, offset3)
 
         // without the minus, this test fails on JVM
-        (Instant.MAX - (2 * 365).days).offsetIn(zone)
+        val _ = (Instant.MAX - (2 * 365).days).offsetIn(zone)
     }
 
     @Test
     fun changingTimeZoneRules() {
         val start = Instant.parse("1991-01-25T23:15:15.855Z")
         val end = Instant.parse("2006-04-24T22:07:32.561Z")
-        val diff = start.periodUntil(end, TimeZone.of("Europe/Moscow"))
-        val end2 = start.plus(diff, TimeZone.of("Europe/Moscow"))
+        val diff = start.periodUntil(end, TimeZoneContext.System.get("Europe/Moscow"))
+        val end2 = start.plus(diff, TimeZoneContext.System.get("Europe/Moscow"))
         assertEquals(end, end2)
     }
 
     @Test
     fun periodUntilSameSign() {
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         // Same sign when the period is positive but smaller than the non-DST-aware date-based period
         assertPeriodSameSign(
             LocalDateTime(2025, 3, 29, 2, 30).toInstant(tz, TransitionHandler.USE_OFFSET_BEFORE).periodUntil(
@@ -252,7 +252,7 @@ class InstantTest {
     @Test
     @Ignore
     fun periodUntilSameSignStressTest() {
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         val endMoment = TimeSource.Monotonic.markNow() + STRESS_TEST_DURATION
         while (endMoment.elapsedNow().isNegative()) {
             val start = Instant.fromEpochSeconds(Random.nextLong(1700000000, 1767222000))
@@ -264,7 +264,7 @@ class InstantTest {
 
     @Test
     fun untilDays() {
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         // No overshooting when the distance is positive but smaller than the non-DST-aware date-based distance
         run {
             val i1 = LocalDateTime(2025, 3, 29, 2, 30).toInstant(tz, TransitionHandler.USE_OFFSET_BEFORE)
@@ -284,7 +284,7 @@ class InstantTest {
     @Test
     @Ignore
     fun untilDaysStressTest() {
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         val endMoment = TimeSource.Monotonic.markNow() + STRESS_TEST_DURATION
         while (endMoment.elapsedNow().isNegative()) {
             val start = Instant.fromEpochSeconds(Random.nextLong(1700000000, 1767222000))
@@ -300,13 +300,13 @@ class InstantTest {
 
     @Test
     fun dateTimePeriodWithGapBetweenMonthsAndDays() {
-        val zone = TimeZone.of("America/New_York")
+        val zone = TimeZoneContext.System.get("America/New_York")
         // LocalDateTime(2019, 3, 10, 2, 0) is a gap.
         // If months and days are not added atomically, the result will be adjusted.
         val start = Instant.parse("2019-02-10T02:00:00-05:00")
         val expectedEnd = Instant.parse("2019-03-11T02:00:00-04:00")
         val end = start.plus(DateTimePeriod(months = 1, days = 1), zone)
-        // assertEquals(expectedEnd, end)
+        assertEquals(expectedEnd, end)
         val period = start.periodUntil(end, zone)
         assertEquals(end, start.plus(period, zone))
     }
@@ -315,7 +315,7 @@ class InstantTest {
     fun periodUntilWithGapBetweenMonthsAndDays() {
         val start = Instant.parse("2024-01-30T01:10:00Z")
         val end = Instant.parse("2025-04-01T01:10:00Z")
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         val period = start.periodUntil(end, tz)
         assertEquals(DateTimePeriod(years = 1, months = 2, days = 2, hours = 1), period)
         assertEquals(end, start.plus(period, tz), "start: $start, end: $end, period: $period")
@@ -324,7 +324,7 @@ class InstantTest {
     @Test
     @Ignore
     fun periodUntilWithGapBetweenMonthsAndDaysStressTest() {
-        val tz = TimeZone.of("Europe/Berlin")
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
         val endMoment = TimeSource.Monotonic.markNow() + STRESS_TEST_DURATION
         while (endMoment.elapsedNow().isNegative()) {
             val start = Instant.fromEpochSeconds(Random.nextLong(1700000000, 1767222000))
@@ -342,8 +342,8 @@ class InstantTest {
             val instant1 = Instant.fromEpochMilliseconds(millis1)
             val instant2 = Instant.fromEpochMilliseconds(millis2)
 
-            val diff = instant1.periodUntil(instant2, TimeZone.currentSystemDefault())
-            val instant3 = instant1.plus(diff, TimeZone.currentSystemDefault())
+            val diff = instant1.periodUntil(instant2, TimeZoneContext.System.currentTimeZone())
+            val instant3 = instant1.plus(diff, TimeZoneContext.System.currentTimeZone())
 
             if (instant2 != instant3)
                 println("start: $instant1, end: $instant2, start + diff: $instant3, diff: $diff")
@@ -355,13 +355,13 @@ class InstantTest {
         repeat(STRESS_TEST_ITERATIONS) {
             val millis1 = Random.nextLong(2_000_000_000_000L)
             val millis2 = Random.nextLong(2_000_000_000_000L)
-            with(TimeZone.UTC) TZ@ {
+            context(TimeZone.UTC) {
                 val date1 = Instant.fromEpochMilliseconds(millis1).toLocalDateTime().date
                 val date2 = Instant.fromEpochMilliseconds(millis2).toLocalDateTime().date
-                val instant1 = date1.atStartOfDayIn(this@TZ)
-                val instant2 = date2.atStartOfDayIn(this@TZ)
+                val instant1 = date1.atStartOfDayIn(contextOf<TimeZone>())
+                val instant2 = date2.atStartOfDayIn(contextOf<TimeZone>())
 
-                val diff1 = instant1.periodUntil(instant2, this@TZ)
+                val diff1 = instant1.periodUntil(instant2, contextOf<TimeZone>())
                 val diff2 = date1.periodUntil(date2)
 
                 if (diff1 != diff2)
@@ -376,7 +376,7 @@ class InstantTest {
         val instant1 = Instant.parse("2019-04-01T00:00:00Z")
         val instant2 = Instant.parse("2019-05-01T04:00:00Z")
 
-        for (zone in (-12..12 step 3).map { h -> TimeZone.of("${if (h >= 0) "+" else ""}$h") }) {
+        for (zone in (-12..12 step 3).map { h -> TimeZoneContext.System.get("${if (h >= 0) "+" else ""}$h") }) {
             val dt1 = instant1.toLocalDateTime(zone)
             val dt2 = instant2.toLocalDateTime(zone)
             val diff = instant1.periodUntil(instant2, zone)
@@ -593,8 +593,8 @@ class InstantRangeTest {
                 instant.minus(Int.MIN_VALUE, DateTimeUnit.SECOND, UTC).epochSeconds)
         }
         // Overflowing a LocalDateTime in input
-        maxValidInstant.plus(DateTimePeriod(nanoseconds = -1), UTC)
-        minValidInstant.plus(DateTimePeriod(nanoseconds = 1), UTC)
+        val _ = maxValidInstant.plus(DateTimePeriod(nanoseconds = -1), UTC)
+        val _ = minValidInstant.plus(DateTimePeriod(nanoseconds = 1), UTC)
         assertArithmeticFails { (maxValidInstant + 1.nanoseconds).plus(DateTimePeriod(nanoseconds = -2), UTC) }
         assertArithmeticFails { (minValidInstant - 1.nanoseconds).plus(DateTimePeriod(nanoseconds = 2), UTC) }
         // Overflowing a LocalDateTime in result
@@ -625,8 +625,8 @@ class InstantRangeTest {
             roundTrip(2L * Int.MIN_VALUE, DateTimeUnit.MONTH)
         }
         // Overflowing a LocalDateTime in input
-        maxValidInstant.plus(-1, DateTimeUnit.NANOSECOND, UTC)
-        minValidInstant.plus(1, DateTimeUnit.NANOSECOND, UTC)
+        val _ = maxValidInstant.plus(-1, DateTimeUnit.NANOSECOND, UTC)
+        val _ = minValidInstant.plus(1, DateTimeUnit.NANOSECOND, UTC)
         assertArithmeticFails { (maxValidInstant + 1.nanoseconds).plus(-2, DateTimeUnit.NANOSECOND, UTC) }
         assertArithmeticFails { (minValidInstant - 1.nanoseconds).plus(2, DateTimeUnit.NANOSECOND, UTC) }
         // Overflowing a LocalDateTime in result
@@ -655,7 +655,7 @@ class InstantRangeTest {
     @Test
     fun periodUntilOutOfRange() {
         // Instant.periodUntil
-        maxValidInstant.periodUntil(maxValidInstant, UTC)
+        val _ = maxValidInstant.periodUntil(maxValidInstant, UTC)
         assertArithmeticFails { (maxValidInstant + 1.nanoseconds).periodUntil(maxValidInstant, UTC) }
         assertArithmeticFails { minValidInstant.periodUntil(minValidInstant - 1.nanoseconds, UTC) }
     }
@@ -676,8 +676,8 @@ class InstantRangeTest {
         assertArithmeticFails { (maxValidInstant + 1.nanoseconds).until(maxValidInstant, DateTimeUnit.NANOSECOND, UTC) }
         assertArithmeticFails { maxValidInstant.until(maxValidInstant + 1.nanoseconds, DateTimeUnit.NANOSECOND, UTC) }
         // Overloads without a TimeZone should not fail on overflowing a LocalDateTime
-        (maxValidInstant + 1.nanoseconds).until(maxValidInstant, DateTimeUnit.NANOSECOND)
-        maxValidInstant.until(maxValidInstant + 1.nanoseconds, DateTimeUnit.NANOSECOND)
+        val _ = (maxValidInstant + 1.nanoseconds).until(maxValidInstant, DateTimeUnit.NANOSECOND)
+        val _ = maxValidInstant.until(maxValidInstant + 1.nanoseconds, DateTimeUnit.NANOSECOND)
     }
 
     // https://github.com/Kotlin/kotlinx-datetime/issues/263

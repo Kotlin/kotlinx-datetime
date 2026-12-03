@@ -68,7 +68,7 @@ class DateTimeComponentsFormatTest {
 
     @Test
     fun testRfc1123() {
-        val bags = buildMap<DateTimeComponents, Pair<String, Set<String>>> {
+        val bags = buildMap {
             put(dateTimeComponents(LocalDate(2008, 6, 3), LocalTime(11, 5, 30), UtcOffset.ZERO), ("Tue, 3 Jun 2008 11:05:30 GMT" to setOf("3 Jun 2008 11:05:30 UT", "3 Jun 2008 11:05:30 Z")))
             put(dateTimeComponents(LocalDate(2008, 6, 30), LocalTime(11, 5, 30), UtcOffset.ZERO), ("Mon, 30 Jun 2008 11:05:30 GMT" to setOf()))
             put(dateTimeComponents(LocalDate(2008, 6, 3), LocalTime(11, 5, 30), UtcOffset(hours = 2)), ("Tue, 3 Jun 2008 11:05:30 +0200" to setOf()))
@@ -96,7 +96,7 @@ class DateTimeComponentsFormatTest {
         assertEquals(dateTime, bag.toLocalDateTime())
         assertEquals(offset, bag.toUtcOffset())
         assertEquals(berlin, bag.timeZoneId)
-        for (zone in TimeZone.availableZoneIds) {
+        for (zone in TimeZoneContext.System.availableZoneIds()) {
             assertEquals(zone, format.parse("2008-06-03T11:05:30.123456789+01:00[$zone]").timeZoneId)
         }
     }
@@ -104,7 +104,7 @@ class DateTimeComponentsFormatTest {
     @Test
     fun testTimeZoneGreedyParsing() {
         val format = DateTimeComponents.Format { timeZoneId(); chars("]") }
-        for (zone in TimeZone.availableZoneIds) {
+        for (zone in TimeZoneContext.System.availableZoneIds()) {
             assertEquals(zone, format.parse("${zone}]").timeZoneId)
         }
     }
@@ -254,7 +254,11 @@ class DateTimeComponentsFormatTest {
         val format = DateTimeComponents.Format {
             byUnicodePattern("uuuu-MM-dd'T'HH:mm[:ss[.SSS]]xxxxx'['VV']'")
         }
-        format.parse("2023-01-20T23:53:16.312+03:30[Asia/Tehran]")
+        format.parse("2023-01-20T23:53:16.312+03:30[Asia/Tehran]").apply {
+            assertEquals(LocalDateTime(2023, 1, 20, 23, 53, 16, 312_000_000), toLocalDateTime())
+            assertEquals(UtcOffset(hours = 3, minutes = 30), toUtcOffset())
+            assertEquals("Asia/Tehran", timeZoneId)
+        }
     }
 
     private fun test(strings: Map<DateTimeComponents, Pair<String, Set<String>>>, format: DateTimeFormat<DateTimeComponents>) {
@@ -316,6 +320,15 @@ class DateTimeComponentsFormatTest {
     @Test
     fun testZuluTimeZone() {
         listOf("z", "Z").forEach(::assertParseableAsTimeZone)
+    }
+
+    @Test
+    fun testMultipleTimeZoneIds() {
+        val format = DateTimeComponents.Format {
+            char('['); timeZoneId(); char(']'); char('['); timeZoneId(); char(']')
+        }
+        format.parse("[A][A]").apply { assertEquals("A", timeZoneId) }
+        format.assertCanNotParse("[A][B]")
     }
 
     @Test
@@ -454,13 +467,13 @@ class DateTimeComponentsFormatTest {
     }
 
     private fun assertParseableAsTimeZone(zoneId: String) {
-        TimeZone.of(zoneId)
+        val _ = TimeZoneContext.System.get(zoneId)
         assertParseableAsNamedTimeZone(zoneId)
         assertParseableAsNamedTimeZoneWithDelimiters(zoneId)
     }
 
     private fun assertIncorrectlyParseableAsTimeZone(zoneId: String) {
-        assertFailsWith<IllegalTimeZoneException> { TimeZone.of(zoneId) }
+        assertFailsWith<IllegalTimeZoneException> { TimeZoneContext.System.get(zoneId) }
         assertParseableAsNamedTimeZone(zoneId)
         assertParseableAsNamedTimeZoneWithDelimiters(zoneId)
     }

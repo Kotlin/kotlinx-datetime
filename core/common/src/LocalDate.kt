@@ -3,6 +3,9 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
+@file:kotlin.jvm.JvmMultifileClass
+@file:kotlin.jvm.JvmName("LocalDateKt")
+
 package kotlinx.datetime
 
 import kotlinx.datetime.LocalDate.Formats
@@ -258,7 +261,7 @@ public expect class LocalDate : Comparable<LocalDate> {
     public val year: Int
 
     /** @suppress */
-    @Deprecated("Use the 'month' property instead", ReplaceWith("this.month.number"), level = DeprecationLevel.WARNING)
+    @Deprecated("Use the 'month' property instead", ReplaceWith("this.month.number"), level = DeprecationLevel.ERROR)
     public val monthNumber: Int
 
     /**
@@ -276,7 +279,7 @@ public expect class LocalDate : Comparable<LocalDate> {
     public val day: Int
 
     /** @suppress */
-    @Deprecated("Use the 'day' property instead", ReplaceWith("this.day"), level = DeprecationLevel.WARNING)
+    @Deprecated("Use the 'day' property instead", ReplaceWith("this.day"), level = DeprecationLevel.ERROR)
     public val dayOfMonth: Int
 
     /**
@@ -362,7 +365,7 @@ public expect fun LocalDate.Companion.parseOrNull(
 @Deprecated(
     "Use the constructor that accepts a 'month' and a 'day'",
     ReplaceWith("LocalDate(year = year, month = monthNumber, day = dayOfMonth)"),
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution
@@ -375,7 +378,7 @@ public fun LocalDate(year: Int, monthNumber: Int, dayOfMonth: Int): LocalDate =
 @Deprecated(
     "Use the constructor that accepts a 'day'",
     ReplaceWith("LocalDate(year = year, month = month, day = dayOfMonth)"),
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 @LowPriorityInOverloadResolution
@@ -393,7 +396,7 @@ public fun LocalDate.format(format: DateTimeFormat<LocalDate>): String = format.
 /**
  * @suppress
  */
-@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalDate.parse(this)"), DeprecationLevel.WARNING)
+@Deprecated("Removed to support more idiomatic code. See https://github.com/Kotlin/kotlinx-datetime/issues/339", ReplaceWith("LocalDate.parse(this)"), DeprecationLevel.ERROR)
 public fun String.toLocalDate(): LocalDate = LocalDate.parse(this)
 
 /**
@@ -473,6 +476,8 @@ public operator fun LocalDate.minus(period: DatePeriod): LocalDate =
 public expect fun LocalDate.periodUntil(other: LocalDate): DatePeriod
 
 /**
+ * Equivalent to `this.periodFrom(other)`, but in an operator form.
+ *
  * Returns a [DatePeriod] representing the difference between [other] and `this` dates.
  *
  * The components of [DatePeriod] are calculated so that adding it back to the `other` date results in this date.
@@ -486,6 +491,22 @@ public expect fun LocalDate.periodUntil(other: LocalDate): DatePeriod
  * @sample kotlinx.datetime.test.samples.LocalDateSamples.minusDate
  */
 public operator fun LocalDate.minus(other: LocalDate): DatePeriod = other.periodUntil(this)
+
+/**
+ * Returns a [DatePeriod] representing the difference between [other] and `this` dates.
+ *
+ * The components of [DatePeriod] are calculated so that adding it back to the `other` date results in this date.
+ *
+ * All components of the [DatePeriod] returned are:
+ * - Negative or zero if this date is earlier than the other.
+ * - Positive or zero if this date is later than the other.
+ * - Exactly zero if this date is equal to the other.
+ *
+ * @see LocalDate.minus for an operator with the same effect.
+ * @see LocalDate.periodUntil for the same operation with the order of arguments reversed.
+ * @sample kotlinx.datetime.test.samples.LocalDateSamples.periodFrom
+ */
+public fun LocalDate.periodFrom(other: LocalDate): DatePeriod = other.periodUntil(this)
 
 /**
  * Returns the whole number of the specified date [units][unit] between `this` and [other] dates.
@@ -547,7 +568,7 @@ public expect fun LocalDate.yearsUntil(other: LocalDate): Int
  *
  * @throws DateTimeArithmeticException if the result exceeds the boundaries of [LocalDate].
  */
-@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit)"))
+@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit)"), level = DeprecationLevel.ERROR)
 public expect fun LocalDate.plus(unit: DateTimeUnit.DateBased): LocalDate
 
 /**
@@ -559,7 +580,7 @@ public expect fun LocalDate.plus(unit: DateTimeUnit.DateBased): LocalDate
  *
  * @throws DateTimeArithmeticException if the result exceeds the boundaries of [LocalDate].
  */
-@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit)"))
+@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit)"), level = DeprecationLevel.ERROR)
 public fun LocalDate.minus(unit: DateTimeUnit.DateBased): LocalDate = plus(-1, unit)
 
 /**

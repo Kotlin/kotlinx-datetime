@@ -14,7 +14,7 @@ internal class TzdbInRegistry: TimeZoneDatabase {
 
     // TODO: starting version 1703 of Windows 10, the ICU library is also bundled, with more accurate/ timezone information.
     // When Kotlin/Native drops support for Windows 7, we should investigate moving to the ICU.
-    private val windowsToRules: Map<String, TimeZoneRulesCommon> = buildMap {
+    private val windowsToRules: Map<String, TimeZoneRules> = buildMap {
         processTimeZonesInRegistry { name, recurring, historic ->
             val recurringRules = RecurringZoneRules(recurring.transitions)
             val rules = run {
@@ -70,28 +70,28 @@ internal class TzdbInRegistry: TimeZoneDatabase {
                     transitionEpochSeconds.add(newYearInLastOffset.epochSeconds)
                 }
                 offsets.add(recurring.offsetAtYearStart())
-                TimeZoneRulesCommon(transitionEpochSeconds, offsets, recurringRules)
+                TimeZoneRules(transitionEpochSeconds, offsets, recurringRules)
             }
             put(name, rules)
         }
     }
 
-    override fun rulesForId(id: String): TimeZoneRulesCommon {
+    override fun get(id: String): TimeZone {
         val standardName = standardToWindows[id] ?: throw IllegalTimeZoneException("Unknown time zone $id")
-        return windowsToRules[standardName]
+        val rules = windowsToRules[standardName]
                 ?: throw IllegalTimeZoneException("The rules for time zone $id are absent in the Windows registry")
+        return RuleBasedTimeZone(rules, id, this)
     }
 
-    override fun availableTimeZoneIds(): Set<String> = standardToWindows.filter {
+    override fun getOrNull(id: String): TimeZone? {
+        val standardName = standardToWindows[id] ?: return null
+        val rules = windowsToRules[standardName] ?: return null
+        return RuleBasedTimeZone(rules, id, this)
+    }
+
+    override fun availableZoneIds(): Set<String> = standardToWindows.filter {
         windowsToRules.containsKey(it.value)
     }.keys
-
-    internal fun currentSystemDefault(): Pair<String, TimeZone> = memScoped {
-        val dtzi = alloc<DYNAMIC_TIME_ZONE_INFORMATION>()
-        val result = GetDynamicTimeZoneInformation(dtzi.ptr)
-        check(result != TIME_ZONE_ID_INVALID) { "The current system time zone is invalid: ${getLastWindowsError()}" }
-        return currentSystemDefaultFromDtzi(dtzi)
-    }
 
     internal fun currentSystemDefaultFromDtzi(dtzi: DYNAMIC_TIME_ZONE_INFORMATION): Pair<String, TimeZone> {
         val windowsName = dtzi.TimeZoneKeyName.toKStringFromUtf16()
@@ -100,10 +100,27 @@ internal class TzdbInRegistry: TimeZoneDatabase {
         val tz = windowsToRules[windowsName]
         check(tz != null) { "The system time zone is set to a value rules for which are not known: '$windowsName'" }
         return ianaTzName to if (dtzi.DynamicDaylightTimeDisabled == 0.convert<BOOLEAN>())
-            RegionTimeZone(tz, ianaTzName)
+            RuleBasedTimeZone(tz, ianaTzName, REGISTRY)
         else  // the user explicitly disabled DST transitions, so
-            UtcOffset(minutes = -(dtzi.Bias + dtzi.StandardBias)).asTimeZone("GMT")
+            FixedOffsetTimeZone.withSpecificPrefix(UtcOffset(minutes = -(dtzi.Bias + dtzi.StandardBias)), "GMT")
     }
+}
+
+internal class WindowsCurrentSystemDefault(
+    val windowsName: String,
+    val isConstantOffset: Boolean,
+    val offset: UtcOffset,
+)
+
+internal fun currentSystemDefaultFromRegistry(): WindowsCurrentSystemDefault = memScoped {
+    val dtzi = alloc<DYNAMIC_TIME_ZONE_INFORMATION>()
+    val result = GetDynamicTimeZoneInformation(dtzi.ptr)
+    check(result != TIME_ZONE_ID_INVALID) { "The current system time zone is invalid: ${getLastWindowsError()}" }
+    return WindowsCurrentSystemDefault(
+        windowsName = dtzi.TimeZoneKeyName.toKStringFromUtf16(),
+        isConstantOffset = dtzi.DynamicDaylightTimeDisabled != 0.convert<BOOLEAN>(),
+        offset = UtcOffset(minutes = -(dtzi.Bias + dtzi.StandardBias))
+    )
 }
 
 /* The maximum length of the registry key name for timezones. Taken from
@@ -346,7 +363,7 @@ private class PerYearZoneRulesDataWithTransitions(
 
 internal fun getLastWindowsError(): String = memScoped {
     val buf = alloc<CArrayPointerVar<WCHARVar>>()
-    FormatMessage!!(
+    val _ = FormatMessage!!(
             (FORMAT_MESSAGE_ALLOCATE_BUFFER or FORMAT_MESSAGE_FROM_SYSTEM or FORMAT_MESSAGE_IGNORE_INSERTS).toUInt(),
             null,
             GetLastError(),
@@ -363,3 +380,5 @@ private val START_OF_YEAR = MonthDayTime(
     time = MonthDayTime.TransitionLocaltime(0),
     offset = MonthDayTime.OffsetResolver.WallClockOffset,
 )
+
+private val REGISTRY = Any()

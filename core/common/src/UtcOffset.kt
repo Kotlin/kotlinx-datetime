@@ -3,6 +3,9 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
+@file:kotlin.jvm.JvmMultifileClass
+@file:kotlin.jvm.JvmName("UtcOffsetKt")
+
 package kotlinx.datetime
 
 import kotlinx.datetime.format.*
@@ -58,7 +61,7 @@ import kotlinx.serialization.Serializable
  * @sample kotlinx.datetime.test.samples.UtcOffsetSamples.simpleParsingAndFormatting
  * @sample kotlinx.datetime.test.samples.UtcOffsetSamples.customFormat
  */
-@Suppress("DEPRECATION")
+@Suppress("DEPRECATION_ERROR")
 @Serializable(with = UtcOffsetSerializer::class)
 public expect class UtcOffset {
     /**
@@ -272,7 +275,7 @@ public fun UtcOffset(): UtcOffset = UtcOffset.ZERO
  *
  * **Pitfall**: UTC offsets are static values and do not change with time.
  * If the logic requires that the offset changes with time, for example, to account for daylight-saving-time
- * transitions, use [TimeZone.of] with an IANA time zone name to obtain a time zone that can handle
+ * transitions, use [TimeZoneContext.System.get] with an IANA time zone name to obtain a time zone that can handle
  * changes in the offset.
  *
  * @sample kotlinx.datetime.test.samples.UtcOffsetSamples.asFixedOffsetTimeZone
