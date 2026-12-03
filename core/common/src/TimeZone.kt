@@ -153,7 +153,7 @@ public abstract class TimeZone internal constructor() {
      * Transitions are yielded in their reverse chronological order.
      *
      * The sequence will stop yielding new values after reaching the earliest transition
-     * recorded in the timezone database.
+     * the time zone recognizes.
      *
      * @sample kotlinx.datetime.test.samples.TimeZoneSamples.transitionsBefore
      */
