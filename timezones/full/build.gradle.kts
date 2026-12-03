@@ -60,12 +60,8 @@ kotlin {
                 withWasmJs()
                 withWasmWasi()
                 withLinux()
-                withMacosX64()
                 withMacosArm64()
-                withWatchosX64()
-                withWatchosArm32()
                 withWatchosArm64()
-                withTvosX64()
                 withTvosArm64()
                 withIosArm64()
                 withWatchosDeviceArm64()
@@ -119,7 +115,6 @@ kotlin {
     linuxX64()
     linuxArm64()
     watchosSimulatorArm64()
-    watchosArm32()
     watchosArm64()
     tvosSimulatorArm64()
     tvosArm64()
@@ -133,13 +128,6 @@ kotlin {
     watchosDeviceArm64()
     // Deprecated, preserved for KT-58864
     @Suppress("DEPRECATION") linuxArm32Hfp()
-    // Deprecated for removal: KT-78660
-    @Suppress("DEPRECATION", "DEPRECATION_ERROR")
-    run {
-        macosX64()
-        watchosX64()
-        tvosX64()
-    }
 
     sourceSets.all {
         val suffixIndex = name.indexOfLast { it.isUpperCase() }
