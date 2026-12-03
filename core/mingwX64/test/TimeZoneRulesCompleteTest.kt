@@ -119,7 +119,7 @@ class TimeZoneRulesCompleteTest {
                             // check recurring rules
                             if (windowsName !in timeZonesWithBrokenRecurringRules) {
                                 for (year in 1970..currentYear + 1) {
-                                    val rulesForYear = rules.recurringZoneRules!!.rulesForYear(year)
+                                    val rulesForYear = rules.recurringZoneRules?.rulesForYear(year) ?: emptyList()
                                     if (rulesForYear.isEmpty()) {
                                         checkAtInstant(
                                             LocalDate(year, 6, 1).atStartOfDayIn(TimeZone.UTC)
@@ -258,4 +258,5 @@ private data class Mismatch(
     val instant: Instant,
 )
 
-actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE
+// 2010 is the boundary of accurate historical data (credit: https://stackoverflow.com/a/70726835)
+actual val RELIABLE_TRANSITIONS = Instant.parse("2010-01-01T00:00:00Z")..Instant.DISTANT_FUTURE

@@ -256,6 +256,10 @@ class TimeZoneTest {
             TimeZoneContext.System.get("Europe/Moscow"),
             europeMoscowBehavior.limit(RELIABLE_TRANSITIONS)
         )
+        assertTimeZoneHasBehavior(
+            TimeZoneContext.System.get("Europe/London"),
+            europeLondonBehavior.limit(RELIABLE_TRANSITIONS)
+        )
     }
 
     private fun LocalDateTime(year: Int, month: Int, day: Int) = LocalDateTime(year, month, day, 0, 0)
