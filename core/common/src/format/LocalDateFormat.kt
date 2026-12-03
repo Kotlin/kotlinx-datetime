@@ -6,11 +6,9 @@
 package kotlinx.datetime.format
 
 import kotlinx.datetime.*
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.internal.*
 import kotlinx.datetime.internal.format.*
 import kotlinx.datetime.internal.format.parser.Copyable
-import kotlinx.datetime.number
 
 /**
  * A description of how the names of weekdays are formatted.
@@ -247,6 +245,7 @@ internal class LocalDateFormat(override val actualFormat: CachedFormatStructure<
     override val emptyIntermediate get() = emptyIncompleteLocalDate
 
     companion object {
+        // The public version of this is `LocalDate.Format { }`.
         fun build(block: DateTimeFormatBuilder.WithDate.() -> Unit): DateTimeFormat<LocalDate> {
             val builder = Builder(AppendableFormatStructure())
             builder.block()

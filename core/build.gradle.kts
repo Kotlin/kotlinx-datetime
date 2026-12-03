@@ -141,9 +141,8 @@ kotlin {
     // Deprecated, preserved for KT-58864
     @Suppress("DEPRECATION") linuxArm32Hfp()
 
-    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
+        freeCompilerArgs.addAll("-Xexpect-actual-classes", "-Xcontext-parameters", "-Xreturn-value-checker=full")
     }
 
     sourceSets.all {
@@ -316,6 +315,7 @@ tasks.register("downloadWindowsZonesMapping") {
     description = "Updates the mapping between Windows-specific and usual names for timezones"
     val output = "$projectDir/windows/src/internal/WindowsZoneNames.kt"
     outputs.file(output)
+    outputs.upToDateWhen { false } // never up-to-date
     doLast {
         val initialFileContents = try { File(output).readBytes() } catch(_: Throwable) { ByteArray(0) }
         val documentBuilderFactory = DocumentBuilderFactory.newInstance()

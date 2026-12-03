@@ -62,7 +62,7 @@ public fun Instant.Companion.parse(
  *   Then, it will not be necessary to pass the [timeZone].
  * - If the [DateTimePeriod] only has a single non-zero component (only the months or only the days),
  *   please consider using a multiple of [DateTimeUnit.DAY] or [DateTimeUnit.MONTH], like in
- *   `Clock.System.now().plus(5, DateTimeUnit.DAY, TimeZone.currentSystemDefault())`.
+ *   `Clock.System.now().plus(5, DateTimeUnit.DAY, TimeZoneContext.System.currentTimeZone())`.
  *
  * @throws DateTimeArithmeticException if this value or the results of intermediate computations are too large to fit in
  * [LocalDateTime].
@@ -105,7 +105,7 @@ public fun Instant.plus(
  *   Then, it is not necessary to pass the [timeZone].
  * - If the [DateTimePeriod] only has a single non-zero component (only the months or only the days),
  *   please consider using a multiple of [DateTimeUnit.DAY] or [DateTimeUnit.MONTH], as in
- *   `Clock.System.now().minus(5, DateTimeUnit.DAY, TimeZone.currentSystemDefault())`.
+ *   `Clock.System.now().minus(5, DateTimeUnit.DAY, TimeZoneContext.System.currentTimeZone())`.
  *
  * @throws DateTimeArithmeticException if this value or the results of intermediate computations are too large to fit in
  * [LocalDateTime].
@@ -177,6 +177,28 @@ public fun Instant.periodUntil(
 }
 
 /**
+ * Returns a [DateTimePeriod] representing the difference between `this` and [other] instants.
+ *
+ * The components of [DateTimePeriod] are calculated so that adding it to `this` instant
+ * with the same [onTransition] handler results in the [other] instant.
+ *
+ * [onTransition] is invoked on intermediate computations of date and time components required to compute the period,
+ * subject to the implementation, close to the [other] instant.
+ *
+ * All components of the [DateTimePeriod] returned are:
+ * - Positive or zero if this instant is earlier than the other.
+ * - Negative or zero if this instant is later than the other.
+ * - Exactly zero if this instant is equal to the other.
+ *
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @sample kotlinx.datetime.test.samples.InstantSamples.periodUntilWithContextParameter
+ */
+context(timeZone: TimeZone)
+public fun Instant.periodUntil(
+    other: Instant, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): DateTimePeriod = periodUntil(other, timeZone, onTransition)
+
+/**
  * Returns the whole number of the specified date or time [units][unit] between `this` and [other] instants
  * in the specified [timeZone].
  *
@@ -205,10 +227,11 @@ public fun Instant.until(
 ): Long =
     when (unit) {
         is DateTimeUnit.DateBased -> {
-            val start = toLocalDateTimeFailing(timeZone)
+            val initialOffset = offsetIn(timeZone)
+            val start = toLocalDateTimeFailing(initialOffset)
             val end = other.toLocalDateTimeFailing(timeZone)
             val timeAfterAddingDate = localDateTimeToInstantLenient(
-                end.date.atTime(start.time), timeZone, onTransition, preferred = this.offsetIn(timeZone)
+                end.date.atTime(start.time), timeZone, onTransition, preferred = initialOffset
             )
             val delta = when {
                 other > this && timeAfterAddingDate > other -> -1 // addition won't throw: end date - date >= 1
@@ -222,6 +245,34 @@ public fun Instant.until(
             until(other, unit)
         }
     }
+
+/**
+ * Returns the whole number of the specified date or time [units][unit] between `this` and [other] instants
+ * in the [timeZone] specified in the context parameter.
+ *
+ * The return value is calculated so that adding it to `this` instant
+ * with the same [unit] and the same [onTransition] handler results in the [other] instant.
+ *
+ * For [date-based units][DateTimeUnit.DateBased],
+ * [onTransition] can be invoked to account for possible transitions on the date of the [other] instant.
+ *
+ * The value returned is:
+ * - Positive or zero if this instant is earlier than the other.
+ * - Negative or zero if this instant is later than the other.
+ * - Zero if this instant is equal to the other.
+ *
+ * If the result does not fit in [Long], returns [Long.MAX_VALUE] for a positive result or [Long.MIN_VALUE] for a negative result.
+ *
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @sample kotlinx.datetime.test.samples.InstantSamples.untilAsDateTimeUnitWithContextParameter
+ */
+// Added after 0.8.0
+context(timeZone: TimeZone)
+public fun Instant.until(
+    other: Instant,
+    unit: DateTimeUnit,
+    onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): Long = until(other, unit, timeZone, onTransition)
 
 /**
  * Returns the whole number of the specified time [units][unit] between `this` and [other] instants.
@@ -260,6 +311,21 @@ public fun Instant.daysUntil(
 ): Int = until(other, DateTimeUnit.DAY, timeZone, onTransition).clampToInt()
 
 /**
+ * Returns the number of whole days between two instants in the [timeZone] specified in the context parameter.
+ *
+ * If the result does not fit in [Int], returns [Int.MAX_VALUE] for a positive result or [Int.MIN_VALUE] for a negative result.
+ *
+ * @see Instant.until
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @sample kotlinx.datetime.test.samples.InstantSamples.daysUntilWithContextParameter
+ */
+// Added after 0.8.0
+context(timeZone: TimeZone)
+public fun Instant.daysUntil(
+    other: Instant, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): Int = daysUntil(other, timeZone, onTransition)
+
+/**
  * Returns the number of whole months between two instants in the specified [timeZone].
  *
  * If the result does not fit in [Int], returns [Int.MAX_VALUE] for a positive result or [Int.MIN_VALUE] for a negative result.
@@ -274,6 +340,21 @@ public fun Instant.monthsUntil(
 ): Int = until(other, DateTimeUnit.MONTH, timeZone, onTransition).clampToInt()
 
 /**
+ * Returns the number of whole months between two instants in the [timeZone] specified in the context parameter.
+ *
+ * If the result does not fit in [Int], returns [Int.MAX_VALUE] for a positive result or [Int.MIN_VALUE] for a negative result.
+ *
+ * @see Instant.until
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @sample kotlinx.datetime.test.samples.InstantSamples.monthsUntilWithContextParameter
+ */
+// Added after 0.8.0
+context(timeZone: TimeZone)
+public fun Instant.monthsUntil(
+    other: Instant, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): Int = monthsUntil(other, timeZone, onTransition)
+
+/**
  * Returns the number of whole years between two instants in the specified [timeZone].
  *
  * If the result does not fit in [Int], returns [Int.MAX_VALUE] for a positive result or [Int.MIN_VALUE] for a negative result.
@@ -286,6 +367,21 @@ public fun Instant.monthsUntil(
 public fun Instant.yearsUntil(
     other: Instant, timeZone: TimeZone, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
 ): Int = until(other, DateTimeUnit.YEAR, timeZone, onTransition).clampToInt()
+
+/**
+ * Returns the number of whole years between two instants in the [timeZone] specified in the context parameter.
+ *
+ * If the result does not fit in [Int], returns [Int.MAX_VALUE] for a positive result or [Int.MIN_VALUE] for a negative result.
+ *
+ * @see Instant.until
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @sample kotlinx.datetime.test.samples.InstantSamples.yearsUntilWithContextParameter
+ */
+// Added after 0.8.0
+context(timeZone: TimeZone)
+public fun Instant.yearsUntil(
+    other: Instant, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): Int = yearsUntil(other, timeZone, onTransition)
 
 /**
  * Returns a [DateTimePeriod] representing the difference between [other] and `this` instants.
@@ -303,13 +399,63 @@ public fun Instant.yearsUntil(
  *
  * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
  * @see Instant.periodUntil
- * @sample kotlinx.datetime.test.samples.InstantSamples.minusInstantInZone
  */
-// Added after 0.8.0
+// Added after 0.8.0, but source-compatible with the hidden `minus` that doesn't accept `onTransition`.
+@Deprecated(
+    "Instant.minus(Instant) was renamed to `periodFrom`",
+    level = DeprecationLevel.WARNING,
+    replaceWith = ReplaceWith("periodFrom(other, timeZone, onTransition)", "kotlinx.datetime.periodFrom")
+)
 public fun Instant.minus(
     other: Instant, timeZone: TimeZone, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
 ): DateTimePeriod = other.periodUntil(this, timeZone, onTransition)
 
+/**
+ * Returns a [DateTimePeriod] representing the difference between [other] and `this` instants.
+ *
+ * The components of [DateTimePeriod] are calculated so that adding it back to the `other` instant
+ * with the same [onTransition] handler results in this instant.
+ *
+ * [onTransition] is invoked on intermediate computations of date and time components required to compute the period,
+ * subject to the implementation, close to `this` instant.
+ *
+ * All components of the [DateTimePeriod] returned are:
+ * - Negative or zero if this instant is earlier than the other.
+ * - Positive or zero if this instant is later than the other.
+ * - Exactly zero if this instant is equal to the other.
+ *
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @see Instant.periodUntil
+ * @sample kotlinx.datetime.test.samples.InstantSamples.periodFrom
+ */
+// Added after 0.8.0
+public fun Instant.periodFrom(
+    other: Instant, timeZone: TimeZone, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): DateTimePeriod = other.periodUntil(this, timeZone, onTransition)
+
+/**
+ * Returns a [DateTimePeriod] representing the difference between [other] and `this` instants.
+ *
+ * The components of [DateTimePeriod] are calculated so that adding it back to the `other` instant
+ * with the same [onTransition] handler results in this instant.
+ *
+ * [onTransition] is invoked on intermediate computations of date and time components required to compute the period,
+ * subject to the implementation, close to `this` instant.
+ *
+ * All components of the [DateTimePeriod] returned are:
+ * - Negative or zero if this instant is earlier than the other.
+ * - Positive or zero if this instant is later than the other.
+ * - Exactly zero if this instant is equal to the other.
+ *
+ * @throws DateTimeArithmeticException if `this` or [other] instant is too large to fit in [LocalDateTime].
+ * @see Instant.periodUntil
+ * @sample kotlinx.datetime.test.samples.InstantSamples.periodFromWithContextParameter
+ */
+// Added after 0.8.0
+context(timeZone: TimeZone)
+public fun Instant.periodFrom(
+    other: Instant, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
+): DateTimePeriod = other.periodUntil(this, timeZone, onTransition)
 
 /**
  * Returns an instant that is the result of adding one [unit] to this instant
@@ -319,7 +465,7 @@ public fun Instant.minus(
  *
  * @throws DateTimeArithmeticException if this value or the result is too large to fit in [LocalDateTime].
  */
-@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit, timeZone)"))
+@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit, timeZone)"), level = DeprecationLevel.ERROR)
 public fun Instant.plus(unit: DateTimeUnit, timeZone: TimeZone): Instant =
     plus(1L, unit, timeZone, TransitionHandler.USE_OFFSET_BEFORE)
 
@@ -331,7 +477,7 @@ public fun Instant.plus(unit: DateTimeUnit, timeZone: TimeZone): Instant =
  *
  * @throws DateTimeArithmeticException if this value or the result is too large to fit in [LocalDateTime].
  */
-@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit, timeZone)"))
+@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit, timeZone)"), level = DeprecationLevel.ERROR)
 public fun Instant.minus(unit: DateTimeUnit, timeZone: TimeZone): Instant =
     plus(-1, unit, timeZone, TransitionHandler.USE_OFFSET_BEFORE)
 
@@ -342,7 +488,7 @@ public fun Instant.minus(unit: DateTimeUnit, timeZone: TimeZone): Instant =
  *
  * The return value is clamped to the boundaries of [Instant] if the result exceeds them.
  */
-@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit)"))
+@Deprecated("Use the plus overload with an explicit number of units", ReplaceWith("this.plus(1, unit)"), level = DeprecationLevel.ERROR)
 public fun Instant.plus(unit: DateTimeUnit.TimeBased): Instant =
     plus(1L, unit)
 
@@ -353,7 +499,7 @@ public fun Instant.plus(unit: DateTimeUnit.TimeBased): Instant =
  *
  * The return value is clamped to the boundaries of [Instant] if the result exceeds them.
  */
-@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit)"))
+@Deprecated("Use the minus overload with an explicit number of units", ReplaceWith("this.minus(1, unit)"), level = DeprecationLevel.ERROR)
 public fun Instant.minus(unit: DateTimeUnit.TimeBased): Instant =
     plus(-1L, unit)
 
@@ -654,8 +800,9 @@ private fun Instant.toLocalDateTimeFailing(timeZone: TimeZone): LocalDateTime =
 /** Check that [Instant] fits in [LocalDateTime].
  * This is done on the results of computations for consistency with other platforms.
  */
+@IgnorableReturnValue
 private fun Instant.check(zone: TimeZone): Instant = this@check.also {
-    toLocalDateTimeFailing(zone)
+    val _ = toLocalDateTimeFailing(zone)
 }
 
 private fun LocalDateTime.plus(value: Long, unit: DateTimeUnit.DateBased) =
@@ -704,7 +851,7 @@ internal fun Instant.yearsUntil(other: Instant, timeZone: TimeZone): Int =
 @PublishedApi
 @Deprecated("Binary compatibility with 0.8.0", level = DeprecationLevel.HIDDEN)
 internal fun Instant.minus(other: Instant, timeZone: TimeZone): DateTimePeriod =
-    minus(other, timeZone, TransitionHandler.USE_OFFSET_BEFORE)
+    periodFrom(other, timeZone, TransitionHandler.USE_OFFSET_BEFORE)
 
 @PublishedApi
 @Deprecated("Binary compatibility with 0.8.0", level = DeprecationLevel.HIDDEN)

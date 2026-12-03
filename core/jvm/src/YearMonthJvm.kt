@@ -3,6 +3,9 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
+@file:JvmMultifileClass
+@file:JvmName("YearMonthKt")
+
 package kotlinx.datetime
 
 import kotlinx.datetime.format.*
@@ -42,13 +45,13 @@ public actual class YearMonth internal constructor(
     public actual companion object {
         public actual fun orNull(year: Int, month: Int): YearMonth? = try {
             YearMonth(year, month)
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             null
         }
 
         public actual fun orNull(year: Int, month: Month): YearMonth? = try {
             YearMonth(year, month)
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             null
         }
 

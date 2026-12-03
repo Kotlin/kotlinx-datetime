@@ -6,13 +6,13 @@
 package kotlinx.datetime.internal
 
 import kotlinx.datetime.*
-import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.internal.JSJoda.ZoneId
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.js.*
 
-private val tzdb: Result<TimeZoneDatabase?> = runCatching {
+private val jodaTzdb: Result<TimeZoneDatabase?> = runCatching {
     /**
      * References:
      * - <https://momentjs.com/timezone/docs/#/data-formats/packed-format/>
@@ -63,7 +63,7 @@ private val tzdb: Result<TimeZoneDatabase?> = runCatching {
         return (wholeMinutes * SECONDS_PER_MINUTE + seconds) * sign
     }
 
-    val zones = mutableMapOf<String, TimeZoneRulesCommon>()
+    val zones = mutableMapOf<String, TimeZoneRules>()
     val (zonesPacked, linksPacked) = readTzdb() ?: return@runCatching null
     for (zone in zonesPacked) {
         val components = zone.split('|')
@@ -72,9 +72,9 @@ private val tzdb: Result<TimeZoneDatabase?> = runCatching {
         }
         val indices = components[3].map { charCodeToInt(it) }
         val lengthsOfPeriodsWithOffsets = components[4].split(' ').map(::base60MinutesInSeconds)
-        zones[components[0]] = TimeZoneRulesCommon(
+        zones[components[0]] = TimeZoneRules(
             transitionEpochSeconds = lengthsOfPeriodsWithOffsets.runningReduce(Long::plus).let {
-                if (it.size == indices.size - 1) it else it.take<Long>(indices.size - 1)
+                if (it.size == indices.size - 1) it else it.take(indices.size - 1)
             },
             offsets = indices.map { offsets[it] },
             recurringZoneRules = null
@@ -87,10 +87,9 @@ private val tzdb: Result<TimeZoneDatabase?> = runCatching {
         }
     }
     object : TimeZoneDatabase {
-        override fun rulesForId(id: String): TimeZoneRulesCommon =
-            zones[id] ?: throw IllegalTimeZoneException("Unknown time zone: $id")
-
-        override fun availableTimeZoneIds(): Set<String> = zones.keys
+        override fun availableZoneIds(): Set<String> = zones.keys
+        override fun getOrNull(id: String): TimeZone? = zones[id]?.let { RuleBasedTimeZone(it, id, this) }
+        override fun toString(): String = "JsJoda"
     }
 }
 
@@ -98,16 +97,15 @@ private object SystemTimeZone: TimeZone() {
     override val id: String get() = "SYSTEM"
 
     /* https://github.com/js-joda/js-joda/blob/8c1a7448db92ca014417346049fb64b55f7b1ac1/packages/core/src/zone/SystemDefaultZoneRules.js#L21-L24 */
-    override fun offsetAtImpl(instant: Instant): UtcOffset =
+    override fun offsetAt(instant: Instant): UtcOffset =
         UtcOffset(minutes = -Date(instant.toEpochMilliseconds().toDouble()).getTimezoneOffset().toInt())
 
     // Assuming there are not going to be multiple transitions on the same day or transitions of 24 hours or longer
-    override fun offsetInfoForImpl(dateTime: LocalDateTime): LocalDateTimeOffsetInfo {
-        val offsetGuess = Date(milliseconds = dateTime.toInstant(UTC).toEpochMilliseconds().toDouble())
-            .getTimezoneOffset().toInt().let { UtcOffset(minutes = -it) }
+    override fun offsetInfoFor(dateTime: LocalDateTime): LocalDateTimeOffsetInfo {
+        val offsetGuess = offsetAt(dateTime.toInstant(UTC))
         val instantGuess = dateTime.toInstant(offsetGuess)
-        val offsetBefore = offsetAtImpl(instantGuess - 24.hours)
-        val offsetAfter = offsetAtImpl(instantGuess + 24.hours)
+        val offsetBefore = offsetAt(instantGuess - 24.hours)
+        val offsetAfter = offsetAt(instantGuess + 24.hours)
         // No transitions (assuming no wild irregularities)
         if (offsetBefore == offsetAfter) return LocalDateTimeOffsetInfo.Regular(offsetGuess)
         // Binary search for the transition
@@ -115,7 +113,7 @@ private object SystemTimeZone: TimeZone() {
         var r = 24.hours.inWholeSeconds
         while (l != r) {
             val current = (l + r) / 2 // small values, no need for tricks
-            if (offsetAtImpl(instantGuess + current.seconds) == offsetBefore) {
+            if (offsetAt(instantGuess + current.seconds) == offsetBefore) {
                 l = current + 1
             } else {
                 r = current
@@ -132,40 +130,56 @@ private object SystemTimeZone: TimeZone() {
         } else {
             // Overlap
             when {
-                dateTime < transitionStart.toLocalDateTime(offsetAfter) -> LocalDateTimeOffsetInfo.Regular(offsetAfter)
-                dateTime >= transitionStart.toLocalDateTime(offsetBefore) -> LocalDateTimeOffsetInfo.Regular(offsetBefore)
+                dateTime < transitionStart.toLocalDateTime(offsetAfter) -> LocalDateTimeOffsetInfo.Regular(offsetBefore)
+                dateTime >= transitionStart.toLocalDateTime(offsetBefore) -> LocalDateTimeOffsetInfo.Regular(offsetAfter)
                 else -> LocalDateTimeOffsetInfo.Overlap(transitionStart, offsetBefore, offsetAfter)
             }
         }
     }
+
+    override fun toString(): String = "SYSTEM"
 
     override fun equals(other: Any?): Boolean = other === this
 
     override fun hashCode(): Int = id.hashCode()
 }
 
-internal actual fun currentSystemDefaultZone(): Pair<String, TimeZone?> {
-    val id = ZoneId.systemDefault().id()
-    return if (id == "SYSTEM") id to SystemTimeZone
-    else id to null
-}
-
-internal actual fun timeZoneById(zoneId: String): TimeZone {
-    val id = if (zoneId == "SYSTEM") {
-        val (name, zone) = currentSystemDefaultZone()
-        zone?.let { return it }
-        name
-    } else zoneId
-    rulesForId(id)?.let { return RegionTimeZone(it, id) }
-    throw IllegalTimeZoneException("js-joda timezone database is not available")
-}
-
-internal fun rulesForId(zoneId: String): TimeZoneRulesCommon? = tzdb.getOrThrow()?.rulesForId(zoneId)
-
-internal actual fun getAvailableZoneIds(): Set<String> =
-    tzdb.getOrThrow()?.availableTimeZoneIds() ?: setOf("UTC")
-
 internal external class Date() {
     constructor(milliseconds: Double)
     fun getTimezoneOffset(): Double
 }
+
+internal actual fun currentSystemDefaultTimeZone(): TimeZone =
+    ZoneId.systemDefault().id().let { name ->
+        if (name == "SYSTEM") SystemTimeZone else systemTimezoneDatabase.get(name)
+    }
+
+internal actual val timeZoneDatabaseImpl: TimeZoneDatabase = object: TimeZoneDatabase {
+    override fun get(id: String): TimeZone = if (id == "SYSTEM") {
+        val name = ZoneId.systemDefault().id()
+        if (name == "SYSTEM") SystemTimeZone
+        else TimeZoneContext.System.get(name)
+    } else {
+        val tzdb = jodaTzdb.getOrThrow() ?: throw IllegalTimeZoneException("js-joda timezone database is not available")
+        tzdb.get(id)
+    }
+
+    override fun getOrNull(id: String): TimeZone? = if (id == "SYSTEM") {
+        val name = ZoneId.systemDefault().id()
+        if (name == "SYSTEM") SystemTimeZone
+        else TimeZoneContext.System.getOrNull(name)
+    } else {
+        jodaTzdb.getOrThrow()?.getOrNull(id)
+    }
+
+    override fun availableZoneIds(): Set<String> = jodaTzdb.getOrThrow()?.availableZoneIds() ?: setOf("UTC")
+
+    override fun toString() = "TzdbJsJodaBased"
+}
+
+internal actual val systemTimeZoneIdProvider: TimeZoneIdProvider = object: TimeZoneIdProvider {
+    override fun currentTimeZoneId(): String = currentTimeZoneIdImpl()
+}
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun currentTimeZoneIdImpl(): String = js("Intl.DateTimeFormat().resolvedOptions().timeZone")

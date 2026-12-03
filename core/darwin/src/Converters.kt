@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.UnsafeNumber::class)
+@file:OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 
 package kotlinx.datetime
 
@@ -27,7 +27,7 @@ public fun Instant.toNSDate(): NSDate {
 }
 
 @PublishedApi
-@Suppress("DEPRECATION", "DEPRECATION_ERROR")
+@Suppress("DEPRECATION_ERROR")
 internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toNSDate()
 
 /**
@@ -38,8 +38,7 @@ internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toN
  * For example, if the [NSDate] only has millisecond or microsecond precision logically,
  * due to conversion artifacts in [Double] values, the result may include non-zero nanoseconds.
  */
-@Suppress("DEPRECATION_ERROR")
-public fun NSDate.toKotlinInstant(youShallNotPass: OverloadMarker = OverloadMarker.INSTANCE): Instant {
+public fun NSDate.toKotlinInstant(): Instant {
     val secs = timeIntervalSince1970()
     val fullSeconds = secs.toLong()
     val nanos = (secs - fullSeconds) * NANOS_PER_ONE
@@ -47,13 +46,16 @@ public fun NSDate.toKotlinInstant(youShallNotPass: OverloadMarker = OverloadMark
 }
 
 @PublishedApi
-@Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE", "DEPRECATION")
+@Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE", "DEPRECATION_ERROR")
 @kotlin.internal.LowPriorityInOverloadResolution
-internal fun NSDate.toKotlinInstant(): kotlinx.datetime.Instant =
-    toKotlinInstant().toDeprecatedInstant()
+internal fun NSDate.toKotlinInstant(youShallNotPass: OverloadMarker = OverloadMarker.INSTANCE): Instant =
+    toKotlinInstant()
 
 /**
  * Converts the [TimeZone] to [NSTimeZone].
+ *
+ * This function only takes the [TimeZone.id] into account.
+ * It does not inspect the transition rules associated with `this` time zone.
  *
  * If the time zone is represented as a fixed number of seconds from UTC+0 (for example, if it is the result of a call
  * to [FixedOffsetTimeZone.offset]) and the offset is not given in even minutes but also includes seconds, this method throws
@@ -76,7 +78,18 @@ public fun TimeZone.toNSTimeZone(): NSTimeZone = if (this is FixedOffsetTimeZone
 /**
  * Converts the [NSTimeZone] to the corresponding [TimeZone].
  */
-public fun NSTimeZone.toKotlinTimeZone(): TimeZone = TimeZone.of(name)
+@Deprecated(
+    "Use the overload that specifies the timezone database to use.",
+    ReplaceWith("toKotlinTimeZone(TimeZoneContext.System)"),
+)
+public fun NSTimeZone.toKotlinTimeZone(): TimeZone = toKotlinTimeZone(TimeZoneContext.System)
+
+/**
+ * Converts the [NSTimeZone] to the corresponding [TimeZone]
+ * by looking up the given [NSTimeZone.name] in the [timeZoneDatabase].
+ */
+public fun NSTimeZone.toKotlinTimeZone(timeZoneDatabase: TimeZoneDatabase): TimeZone =
+    timeZoneDatabase.get(name)
 
 /**
  * Converts the given [LocalDate] to [NSDateComponents].

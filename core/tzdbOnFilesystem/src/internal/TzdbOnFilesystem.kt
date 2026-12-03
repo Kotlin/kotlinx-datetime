@@ -5,25 +5,43 @@
 
 package kotlinx.datetime.internal
 
+import kotlinx.datetime.IllegalTimeZoneException
+import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.TimeZone
+
 internal class TzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDatabase {
 
     internal val tzdbPath = tzdbPaths(defaultTzdbPath).find { path ->
         tabPaths.any { path.containsFile(it) }
     } ?: throw IllegalStateException("Could not find the path to the timezone database")
 
-    override fun rulesForId(id: String): TimeZoneRulesCommon {
+
+    override fun get(id: String): TimeZone {
+        if (id.length <= 1) { throw IllegalTimeZoneException("Timezone ID '$id' is not valid") }
         val idAsPath = Path.fromString(id)
-        require(!idAsPath.isAbsolute) { "Timezone ID '$idAsPath' must not begin with a '/'" }
-        require(idAsPath.components.none { it == ".." }) { "'$idAsPath' must not contain '..' as a component" }
+        if (idAsPath.isAbsolute) { throw IllegalTimeZoneException("Timezone ID '$idAsPath' must not begin with a '/'") }
+        if (idAsPath.components.any { it == ".." }) {
+            throw IllegalTimeZoneException("'$idAsPath' must not contain '..' as a component")
+        }
         val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPath.components)
-        val contents = file.readBytes() ?: throw RuntimeException("File '$file' not found")
-        return readTzFile(contents).toTimeZoneRules()
+        val contents = file.readBytes() ?: throw IllegalTimeZoneException("File '$file' not found")
+        return RuleBasedTimeZone(readTzFileToRules(contents), id, this)
     }
 
-    override fun availableTimeZoneIds(): Set<String> = buildSet {
-        tzdbPath.tryTraverseDirectory(exclude = tzdbUnneededFiles) { add(it.toString()) }
+    override fun getOrNull(id: String): TimeZone? {
+        val idAsPath = Path.fromString(id)
+        if (idAsPath.isAbsolute) { return null }
+        if (idAsPath.components.any { it == ".." }) { return null }
+        val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPath.components)
+        val contents = file.readBytes() ?: return null
+        return RuleBasedTimeZone(readTzFileToRules(contents), id, this)
     }
 
+    override fun availableZoneIds(): Set<String> = buildSet {
+        val _ = tzdbPath.tryTraverseDirectory(exclude = tzdbUnneededFiles) { add(it.toString()) }
+    }
+
+    override fun toString(): String = "TzdbOnFilesystem(tzdbPath=$tzdbPath)"
 }
 
 // taken from https://github.com/tzinfo/tzinfo/blob/9953fc092424d55deaea2dcdf6279943f3495724/lib/tzinfo/data_sources/zoneinfo_data_source.rb#L354

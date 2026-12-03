@@ -6,9 +6,13 @@
 package kotlinx.datetime.test
 
 import kotlinx.datetime.*
+import kotlinx.datetime.testing.*
 import kotlinx.datetime.internal.*
 import kotlin.test.*
 import kotlinx.datetime.test.TimeZoneNativeTest.OffsetInfoType.*
+import platform.Foundation.NSTimeZone
+import platform.Foundation.timeZoneWithName
+import kotlin.time.Instant
 
 class TimeZoneNativeTest {
 
@@ -16,7 +20,7 @@ class TimeZoneNativeTest {
 
     @Test
     fun getAvailableZoneIdsReturnsValidTimezoneSet() {
-        assertReturnsNonEmptySetOfTimezoneStrings(getAvailableZoneIds())
+        assertReturnsNonEmptySetOfTimezoneStrings(TimeZoneContext.System.availableZoneIds())
     }
 
     @Test
@@ -26,7 +30,7 @@ class TimeZoneNativeTest {
 
     @Test
     fun getAvailableZoneIdsContainsExpectedTimezoneIDs() {
-        assertAvailableZoneIdsContainsExpectedTimezoneIDs(getAvailableZoneIds())
+        assertAvailableZoneIdsContainsExpectedTimezoneIDs(TimeZoneContext.System.availableZoneIds())
     }
 
     @Test
@@ -51,93 +55,14 @@ class TimeZoneNativeTest {
     // timeZone.offsetAt(Instant) tests
 
     @Test
-    fun shouldHandleDstSpringForwardTransitionConsistentlyBetweenImplementations() {
-        verifyDstTransitionConsistency(
-            "America/New_York",
-            timeJustBeforeTransition = LocalDateTime(2025, 3, 9, 1, 59, 59),
-            transitionName = "DST spring forward transition"
-        )
-    }
-
-    @Test
-    fun shouldHandleDstFallBackTransitionConsistentlyBetweenImplementations() {
-        verifyDstTransitionConsistency(
-            "America/New_York",
-            timeJustBeforeTransition = LocalDateTime(2025, 11, 2, 1, 59, 59),
-            transitionName = "DST fall back transition"
-        )
-    }
-
-    private fun verifyDstTransitionConsistency(zoneId: String, timeJustBeforeTransition: LocalDateTime, transitionName: String) {
-        val regularTz = timeZoneById(zoneId)
-        val foundationTz = timeZoneByIdFoundation(zoneId)
-
-        val instantBefore = timeJustBeforeTransition.toInstant(regularTz)
-        val instantAfter = timeJustBeforeTransition.plusSeconds(1).toInstant(regularTz)
-
-        val offsetBefore = regularTz.offsetAt(instantBefore)
-        val offsetAfter = regularTz.offsetAt(instantAfter)
-
-        assertNotEquals(
-            offsetBefore,
-            offsetAfter,
-            "Expected offset change during $transitionName"
-        )
-
-        assertEquals(
-            offsetBefore,
-            foundationTz.offsetAt(instantBefore),
-            "Regular and Foundation implementations should have same offset before transition"
-        )
-
-        assertEquals(
-            offsetAfter,
-            foundationTz.offsetAt(instantAfter),
-            "Regular and Foundation implementations should have same offset after transition"
-        )
-    }
-
-    @Test
-    fun shouldHandleNoTransitionPeriodConsistentlyBetweenImplementations() {
-        val summerTime = LocalDateTime(2025, 7, 15, 12, 30, 45)
-        val zoneId = "America/New_York"
-        val regularTz = timeZoneById(zoneId)
-        val foundationTz = timeZoneByIdFoundation(zoneId)
-        val summerTimeInstant = summerTime.toInstant(regularTz)
-        val firstOffset = regularTz.offsetAt(summerTimeInstant)
-        for (period in listOf(
-            DateTimePeriod(),
-            DateTimePeriod(hours = 1),
-            DateTimePeriod(days = 1),
-            DateTimePeriod(days = 7),
-        )) {
-            val instant = summerTimeInstant.plus(period, regularTz)
-            val regularOffset = regularTz.offsetAt(instant)
-            val foundationOffset = foundationTz.offsetAt(instant)
-
-            assertEquals(
-                regularOffset,
-                foundationOffset,
-                "Regular and Foundation implementations should have same offset during stable period at $instant"
-            )
-
-            assertEquals(
-                firstOffset,
-                regularOffset,
-                "Regular implementation should have same offset as at summer time for period $period"
-            )
-        }
-    }
-
-    @Test
     fun shouldProduceConsistentUtcOffsetBetweenRegularAndFoundationTimeZones() {
         for ((zoneId, localDateTimes) in timeZoneRulesTestCases) {
-            val regularTz = timeZoneById(zoneId)
-            val foundationTz = timeZoneByIdFoundation(zoneId)
+            val regularTz = TimeZoneContext.System.get(zoneId)
+            val foundationTz = timeZoneByIdFoundationOrNull(zoneId)!!
 
             for ((localDateTime, _) in localDateTimes) {
-                val regularOffset = regularTz.offsetAt(localDateTime.toInstant(regularTz))
-                val foundationOffset = foundationTz.offsetAt(localDateTime.toInstant(foundationTz))
+                val regularOffset = regularTz.offsetAt(localDateTime.toInstant(regularTz, TransitionHandler.USE_OFFSET_BEFORE))
+                val foundationOffset = foundationTz.offsetAt(localDateTime.toInstant(foundationTz, TransitionHandler.USE_OFFSET_BEFORE))
 
                 assertEquals(regularOffset, foundationOffset)
             }
@@ -347,12 +272,12 @@ class TimeZoneNativeTest {
     @Test
     fun shouldProduceConsistentOffsetInfoBetweenRegularAndFoundationTimeZoneRules() {
         for ((zoneId, localDateTimes) in timeZoneRulesTestCases) {
-            val regularRules = tzdb.rulesForId(zoneId)
-            val foundationRules = TimeZoneRulesFoundation(zoneId)
+            val regularRules = tzdb.get(zoneId)
+            val foundationRules = timeZoneByIdFoundationOrNull(zoneId)!!
 
             for ((localDateTime, expectedType) in localDateTimes) {
-                val regularInfo = regularRules.infoAtDatetime(localDateTime)
-                val foundationInfo = foundationRules.infoAtDatetime(localDateTime)
+                val regularInfo = regularRules.offsetInfoFor(localDateTime)
+                val foundationInfo = foundationRules.offsetInfoFor(localDateTime)
 
                 assertOffsetInfoType(foundationInfo, expectedType)
 
@@ -370,21 +295,13 @@ class TimeZoneNativeTest {
         assertEquals(expectedType, actualType)
     }
 
-    // timeZone.atStartOfDay(LocalDate) tests
-
     @Test
-    fun shouldProduceConsistentInstanceBetweenRegularAndFoundationTimeZones() {
-        for ((zoneId, localDateTimes) in timeZoneRulesTestCases) {
-            val regularTz = timeZoneById(zoneId)
-            val foundationTz = timeZoneByIdFoundation(zoneId)
-
-            for ((localDateTime, _) in localDateTimes) {
-                val date = localDateTime.date
-                val regularInstance = regularTz.atStartOfDay(date)
-                val foundationInstance = foundationTz.atStartOfDay(date)
-
-                assertEquals(regularInstance, foundationInstance)
-            }
-        }
+    fun checkKnownTimezoneDatabaseRecords() {
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("America/New_York")!!, americaNewYorkBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Berlin")!!, europeBerlinBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Australia/Sydney")!!, australiaSydneyBehavior)
+        assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Moscow")!!, europeMoscowBehavior)
     }
 }
+
+actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE

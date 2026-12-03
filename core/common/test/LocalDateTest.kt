@@ -89,18 +89,18 @@ class LocalDateTest {
 
     @Test
     fun atStartOfDay() {
-        val paris = TimeZone.of("Europe/Paris")
+        val paris = TimeZoneContext.System.get("Europe/Paris")
         val parisDate = LocalDate(2008, 6, 30)
         assertEquals(parisDate.atTime(0, 0).toInstant(paris, TransitionHandler.REJECT_TRANSITIONS),
                 parisDate.atStartOfDayIn(paris), "paris")
 
         // TODO: Find another TZ transition that works in Windows
-//        val gaza = TimeZone.of("Asia/Gaza")
+//        val gaza = TimeZoneContext.System.get("Asia/Gaza")
 //        val gazaDate = LocalDate(2007, 4, 1)
 //        assertEquals(gazaDate.atTime(1, 0).toInstant(gaza),
 //                gazaDate.atStartOfDayIn(gaza), "gaza")
 
-        val fixed = TimeZone.of("UTC+14") as FixedOffsetTimeZone
+        val fixed = TimeZoneContext.System.get("UTC+14") as FixedOffsetTimeZone
         val fixedDate = LocalDate(2007, 4, 1)
         assertEquals(fixedDate.atTime(0, 0).toInstant(fixed),
                 fixedDate.atStartOfDayIn(fixed), "fixed")
@@ -125,7 +125,7 @@ class LocalDateTest {
     @Test
     @Suppress("UNUSED_VARIABLE")
     fun tomorrow() {
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
 
         val nextMonthPlusDay1 = today.plus(1, DateTimeUnit.MONTH).plus(1, DateTimeUnit.DAY)
         val nextMonthPlusDay2 = today + DatePeriod(months = 1, days = 1)
@@ -205,8 +205,8 @@ class LocalDateTest {
     @Test
     fun unitArithmeticOutOfRange() {
         // LocalDate.plus(Long, DateTimeUnit)
-        LocalDate.MAX.plus(-1, DateTimeUnit.DAY)
-        LocalDate.MIN.plus(1, DateTimeUnit.DAY)
+        val _ = LocalDate.MAX.plus(-1, DateTimeUnit.DAY)
+        val _ = LocalDate.MIN.plus(1, DateTimeUnit.DAY)
         // Arithmetic overflow
         assertArithmeticFails { LocalDate.MAX.plus(Long.MAX_VALUE, DateTimeUnit.YEAR) }
         assertArithmeticFails { LocalDate.MAX.plus(Long.MAX_VALUE - 2, DateTimeUnit.YEAR) }
@@ -221,7 +221,7 @@ class LocalDateTest {
     @Test
     fun periodArithmeticOutOfRange() {
         // LocalDate.plus(DatePeriod)
-        LocalDate.MAX.plus(DatePeriod(years = -2, months = 12, days = 31))
+        val _ = LocalDate.MAX.plus(DatePeriod(years = -2, months = 12, days = 31))
         // Exceeding the boundaries in result
         assertArithmeticFails {
             LocalDate.MAX.plus(DatePeriod(years = -2, months = 24, days = 1))

@@ -76,6 +76,7 @@ class DateTimePeriodTest {
         assertEquals("P1DT-0.999999999S", DateTimePeriod(days = 1, seconds = -1, nanoseconds = 1L).toString())
     }
 
+    @IgnorableReturnValue
     private inline fun <reified T : IllegalArgumentException> assertFailsToParse(text: String): T {
         assertNull(DateTimePeriod.parseOrNull(text))
         return assertFailsWith<T> { DateTimePeriod.parse(text) }
@@ -125,6 +126,9 @@ class DateTimePeriodTest {
         assertFailsToParse<IllegalArgumentException>("P1Y9223372036854775805M")
         assertFailsToParse<IllegalArgumentException>("PT+-2H")
 
+        // overflow of `Int.MAX_VALUE` days when `weeks * 7` are overflowing an `Int`
+        assertFailsToParse<IllegalArgumentException>("P613566757W")
+
         // Failing parsing tests - DateTimeFormatException
         assertFailsToParse<DateTimeFormatException>("P3000000000Y")
         assertFailsToParse<DateTimeFormatException>("P3000000000M")
@@ -142,7 +146,7 @@ class DateTimePeriodTest {
 
         // non-zero time components when parsing DatePeriod
         assertFailsWith<IllegalArgumentException> { DatePeriod.parse("P1DT1H") }
-        DatePeriod.parse("P1DT0H")
+        assertEquals(DatePeriod(days = 1), DatePeriod.parse("P1DT0H"))
     }
 
     @Test
@@ -154,7 +158,7 @@ class DateTimePeriodTest {
 
         val dp1 = DatePeriod(years = 1, months = 6)
 
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION_ERROR")
         run {
             assertEquals(DateTimePeriod(years = 10, days = 3, hours = 2), p1 + p2 + p3)
             assertEquals(DatePeriod(years = 11, months = 6), dp1 + p1)

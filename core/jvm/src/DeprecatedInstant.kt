@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
 
-@file:Suppress("DEPRECATION")
+@file:Suppress("DEPRECATION_ERROR")
 @file:JvmMultifileClass
 @file:JvmName("InstantJvmKt")
 package kotlinx.datetime
@@ -12,12 +12,10 @@ import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.internal.NANOS_PER_ONE
 import kotlinx.datetime.internal.multiplyAndDivide
-import kotlinx.datetime.internal.safeMultiply
 import kotlinx.datetime.serializers.InstantSerializer
 import kotlinx.serialization.Serializable
 import java.time.Clock
 import java.time.DateTimeException
-import java.time.temporal.ChronoUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
@@ -25,35 +23,35 @@ import kotlin.time.Duration.Companion.seconds
 @Deprecated(
     "Use kotlin.time.Instant instead",
     ReplaceWith("kotlin.time.Instant", "kotlin.time.Instant"),
-    level = DeprecationLevel.WARNING
+    level = DeprecationLevel.ERROR
 )
 @Serializable(with = InstantSerializer::class)
 public actual class Instant internal constructor(internal val value: java.time.Instant) : Comparable<Instant> {
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("this.toStdlibInstant().epochSeconds")
     )
     public actual val epochSeconds: Long
         get() = value.epochSecond
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("this.toStdlibInstant().nanosecondsOfSecond")
     )
     public actual val nanosecondsOfSecond: Int
         get() = value.nano
 
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
-        replaceWith = ReplaceWith("this.toStdlibInstant().nanosecondsOfSecond")
+        level = DeprecationLevel.ERROR,
+        replaceWith = ReplaceWith("this.toStdlibInstant().toEpochMilliseconds()")
     )
     public actual fun toEpochMilliseconds(): Long = try {
         value.toEpochMilli()
-    } catch (e: ArithmeticException) {
+    } catch (_: ArithmeticException) {
         if (value.isAfter(java.time.Instant.EPOCH)) Long.MAX_VALUE else Long.MIN_VALUE
     }
 
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("(this.toStdlibInstant() + duration).toDeprecatedInstant()")
     )
     public actual operator fun plus(duration: Duration): Instant = duration.toComponents { seconds, nanoseconds ->
@@ -66,13 +64,13 @@ public actual class Instant internal constructor(internal val value: java.time.I
     }
 
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("(this.toStdlibInstant() - duration).toDeprecatedInstant()")
     )
     public actual operator fun minus(duration: Duration): Instant = plus(-duration)
 
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("this.toStdlibInstant() - other.toStdlibInstant()")
     )
     public actual operator fun minus(other: Instant): Duration =
@@ -80,7 +78,7 @@ public actual class Instant internal constructor(internal val value: java.time.I
                 (this.value.nano - other.value.nano).nanoseconds
 
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("this.toStdlibInstant().compareTo(other.toStdlibInstant())")
     )
     public actual override operator fun compareTo(other: Instant): Int = this.value.compareTo(other.value)
@@ -92,7 +90,7 @@ public actual class Instant internal constructor(internal val value: java.time.I
 
     @Suppress("POTENTIALLY_NON_REPORTED_ANNOTATION")
     @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.WARNING,
+        level = DeprecationLevel.ERROR,
         replaceWith = ReplaceWith("this.toStdlibInstant().toString()")
     )
     actual override fun toString(): String = value.toString()
@@ -117,9 +115,6 @@ public actual class Instant internal constructor(internal val value: java.time.I
         } catch (e: IllegalArgumentException) {
             throw DateTimeFormatException("Failed to parse an instant from '$input'", e)
         }
-
-        @Deprecated("This overload is only kept for binary compatibility", level = DeprecationLevel.HIDDEN)
-        public fun parse(isoString: String): Instant = parse(input = isoString)
 
         public actual fun fromEpochSeconds(epochSeconds: Long, nanosecondAdjustment: Long): Instant = try {
             Instant(java.time.Instant.ofEpochSecond(epochSeconds, nanosecondAdjustment))

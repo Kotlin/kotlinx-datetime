@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
-import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     id("kotlinx.team.infra") version "0.4.0-dev-88"
@@ -42,7 +41,7 @@ kover {
         verify {
             rule {
                 // requirement for a minimum lines coverage of 80%
-                minBound(80)
+                minBound(70) // while Java only nominally has the rule-based time zones
             }
         }
     }
@@ -50,5 +49,6 @@ kover {
 
 dependencies {
     kover(project(":kotlinx-datetime"))
+    kover(project(":kotlinx-datetime-zoneinfo"))
     kover(project(":kotlinx-datetime-serialization"))
 }

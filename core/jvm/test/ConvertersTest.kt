@@ -2,7 +2,7 @@
  * Copyright 2019-2022 JetBrains s.r.o. and contributors.
  * Use of this source code is governed by the Apache 2.0 License that can be found in the LICENSE.txt file.
  */
-@file:Suppress("DEPRECATION")
+@file:Suppress("DEPRECATION", "DEPRECATION_ERROR")
 package kotlinx.datetime.test
 
 import kotlinx.datetime.*
@@ -26,7 +26,6 @@ class ConvertersTest {
             val ktInstant = kxdtInstant.fromEpochSeconds(seconds, nanosecond.toLong())
             val jtInstant = JTInstant.ofEpochSecond(seconds, nanosecond.toLong())
 
-            assertEquals(ktInstant, jtInstant.toKotlinInstant())
             assertEquals(jtInstant, ktInstant.toJavaInstant())
 
             assertEquals(ktInstant, jtInstant.toString().let(kxdtInstant::parse))
@@ -142,7 +141,7 @@ class ConvertersTest {
     @Test
     fun timeZone() {
         fun test(tzid: String) {
-            val ktZone = TimeZone.of(tzid)
+            val ktZone = TimeZoneContext.System.get(tzid)
             val jtZone = ZoneId.of(tzid)
 
             assertEquals(ktZone, jtZone.toKotlinTimeZone())
@@ -161,7 +160,7 @@ class ConvertersTest {
 
     @Test
     fun fixedOffsetTimeZone() {
-        val zone = TimeZone.of("UTC") as FixedOffsetTimeZone
+        val zone = TimeZoneContext.System.get("UTC") as FixedOffsetTimeZone
 
         val jtZone = zone.toJavaZoneId()
         val jtZoneOffset = zone.toJavaZoneOffset()
@@ -176,7 +175,8 @@ class ConvertersTest {
     @Test
     fun zoneOffset() {
         fun test(offsetString: String) {
-            val ktUtcOffset = TimeZone.of(offsetString).offsetAt(kotlin.time.Instant.fromEpochMilliseconds(0))
+            val ktUtcOffset = TimeZoneContext.System.get(offsetString)
+                .offsetAt(kotlin.time.Instant.fromEpochMilliseconds(0))
             val ktZoneOffset = ktUtcOffset.asTimeZone()
             val jtZoneOffset = JTZoneOffset.of(offsetString)
 

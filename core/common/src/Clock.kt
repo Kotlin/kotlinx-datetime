@@ -8,6 +8,7 @@
 package kotlinx.datetime
 
 import kotlin.time.*
+import kotlin.time.asClock as stdlibAsClock
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.isDistantFuture
@@ -16,14 +17,28 @@ import kotlin.jvm.JvmName
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Returns the current date at the given [time zone][timeZone], according to [this Clock][this].
+ * Returns the current date in the given [time zone][timeZone], according to [this Clock][this].
  *
  * The time zone is important because the current date is not the same in all time zones at the same instant.
  *
+ * @see today
  * @sample kotlinx.datetime.test.samples.ClockSamples.todayIn
  */
 public fun Clock.todayIn(timeZone: TimeZone): LocalDate =
     now().toLocalDateTime(timeZone).date
+
+/**
+ * Returns the current date in the [time zone][timeZone] specified in the context parameter, according to [this Clock][this].
+ *
+ * Equivalent to the non-context-parameter-based function [Clock.todayIn].
+ *
+ * The time zone is important because the current date is not the same in all time zones at the same instant.
+ *
+ * @see todayIn
+ * @sample kotlinx.datetime.test.samples.ClockSamples.todayWithContextParameter
+ */
+context(timeZone: TimeZone)
+public fun Clock.today(): LocalDate = todayIn(timeZone)
 
 /**
  * Returns a [TimeSource] that uses this [Clock] to mark a time instant and to find the amount of time elapsed since that mark.
@@ -35,7 +50,7 @@ public fun Clock.todayIn(timeZone: TimeZone): LocalDate =
 @ExperimentalTime
 @Deprecated("This function is deprecated because Clock.System.asTimeSource " +
         "can be confused with TimeSource.Monotonic, which are very different. " +
-        "See https://github.com/Kotlin/kotlinx-datetime/issues/372", level = DeprecationLevel.WARNING)
+        "See https://github.com/Kotlin/kotlinx-datetime/issues/372", level = DeprecationLevel.ERROR)
 public fun Clock.asTimeSource(): TimeSource.WithComparableMarks = object : TimeSource.WithComparableMarks {
     @ExperimentalTime
     override fun markNow(): ComparableTimeMark = InstantTimeMark(now(), this@asTimeSource)
@@ -93,14 +108,8 @@ private class InstantTimeMark(private val instant: Instant, private val clock: C
  *
  * @sample kotlinx.datetime.test.samples.ClockSamples.timeSourceAsClock
  */
-@Deprecated(
-    "Use kotlin.time.asClock instead",
-    level = DeprecationLevel.WARNING
-)
-public fun TimeSource.asClock(origin: Instant): Clock = object : Clock {
-    private val startMark: TimeMark = markNow()
-    override fun now() = origin + startMark.elapsedNow()
-}
+@Deprecated("Use kotlin.time.asClock instead", level = DeprecationLevel.ERROR)
+public fun TimeSource.asClock(origin: Instant): Clock = stdlibAsClock(origin)
 
-@Deprecated("Use Clock.todayIn instead", ReplaceWith("this.todayIn(timeZone)"), DeprecationLevel.WARNING)
+@Deprecated("Use Clock.todayIn instead", ReplaceWith("this.todayIn(timeZone)"), DeprecationLevel.ERROR)
 public fun Clock.todayAt(timeZone: TimeZone): LocalDate = todayIn(timeZone)
