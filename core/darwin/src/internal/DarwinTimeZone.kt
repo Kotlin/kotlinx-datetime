@@ -20,7 +20,7 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
 
     @OptIn(UnsafeNumber::class, ExperimentalForeignApi::class)
     override fun standardOffsetAt(instant: Instant): UtcOffset {
-        val nsDate = instant.toNSDate()
+        val nsDate = instant.toNSDateRoundingDownToMillisecond()
         val totalOffsetSeconds = nsTimeZone.secondsFromGMTForDate(nsDate) 
         val dstOffsetContributionSeconds = nsTimeZone.daylightSavingTimeOffsetForDate(nsDate)
         val standardOffsetSeconds = totalOffsetSeconds - dstOffsetContributionSeconds.roundToInt()
