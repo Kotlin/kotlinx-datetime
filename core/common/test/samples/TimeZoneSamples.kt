@@ -228,7 +228,7 @@ class TimeZoneSamples {
         val timeZone = TimeZoneContext.System.get("Europe/Amsterdam")
         val standardOffset = UtcOffset(hours = 1)
         val someTimeInSummer = Instant.parse("2020-06-01T00:00:00Z")
-        val someTimeInWinter = Instant.parse("2020-06-01T00:00:00Z")
+        val someTimeInWinter = Instant.parse("2020-01-01T00:00:00Z")
         // Summer or winter, the result is the same:
         check(standardOffset == timeZone.standardOffsetAt(someTimeInSummer))
         check(standardOffset == timeZone.standardOffsetAt(someTimeInWinter))
