@@ -9,7 +9,6 @@ package kotlinx.datetime.internal
 import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.TimeZoneDatabase
 import kotlinx.datetime.TimeZone
-import kotlin.concurrent.atomics.*
 import kotlinx.cinterop.*
 import platform.posix.*
 
