@@ -93,7 +93,7 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
     private val tzdataHeader by lazy {
         runCatching {
             // `tzdata.zi` contains a header of the form `# version SOMETHING`, which we want to show during debugging.
-            // MacOS also includes the `+VERSION` file with just `SOMETHING` as its contents, but it's less portable
+            // MacOS also includes the `+VERSION` file with just `SOMETHING` as its contents, but it's less portable.
             val tzdata = Path(tzdbPath.isAbsolute, tzdbPath.components + "tzdata.zi")
             val handler = fopen(tzdata.toString(), "rb") ?: return@runCatching null
             try {

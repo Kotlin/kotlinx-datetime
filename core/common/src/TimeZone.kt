@@ -98,7 +98,7 @@ public abstract class TimeZone internal constructor() {
      * The debug representation contains enough information to uniquely identify a timezone in a running program.
      * Typically, that means including the timezone [id] and some reference to the [TimeZoneDatabase] that produced it.
      *
-     * In `kotlinx-datetime` versions pre-0.9.0, [toString] used to return exactly the [id] string.
+     * In `kotlinx-datetime` versions before 0.9.0, [toString] used to return exactly the [id] string.
      * Please replace your [toString] calls with [id] if your program relied on that.
      *
      * @sample kotlinx.datetime.test.samples.TimeZoneSamples.toStringSample
