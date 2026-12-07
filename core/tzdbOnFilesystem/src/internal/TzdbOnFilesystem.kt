@@ -90,20 +90,18 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
      * We ignore any failures that happen while computing it, as it's merely a nice-to-have thing.
      */
     @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
-    private val tzdataHeader = lazy {
+    private val tzdataHeader by lazy {
         runCatching {
             // `tzdata.zi` contains a header of the form `# version SOMETHING`, which we want to show during debugging.
             // MacOS also includes the `+VERSION` file with just `SOMETHING` as its contents, but it's less portable
             val tzdata = Path(tzdbPath.isAbsolute, tzdbPath.components + "tzdata.zi")
             val handler = fopen(tzdata.toString(), "rb") ?: return@runCatching null
             try {
-                var err = fseek(handler, 0, SEEK_END)
-                if (err == -1) return@runCatching null
                 val size = 32 // more than enough to fit "# version 2026f-rearguard\n"
                 val buffer = ByteArray(size)
                 val readAmount = fread(buffer.refTo(0), size.convert<size_t>(), 1u, handler)
                 if (readAmount.convert<ULong>() == 1uL) {
-                    buffer.decodeToString().lineSequence().first()
+                    buffer.decodeToString().lineSequence().first().removePrefix("# version ")
                 } else {
                     null
                 }
