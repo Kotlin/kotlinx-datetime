@@ -49,7 +49,7 @@ public object FixedOffsetTimeZoneSerializer: KSerializer<FixedOffsetTimeZone> {
         if (zone is FixedOffsetTimeZone) {
             return zone
         } else {
-            throw SerializationException("Timezone identifier '$zone' does not correspond to a fixed-offset timezone")
+            throw SerializationException("Timezone identifier '${zone.id}' does not correspond to a fixed-offset timezone")
         }
     }
 
