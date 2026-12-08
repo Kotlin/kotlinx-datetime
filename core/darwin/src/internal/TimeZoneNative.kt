@@ -27,7 +27,7 @@ internal fun getAvailableZoneIdsFoundation(): Set<String> =
     NSTimeZone.knownTimeZoneNames.mapTo(mutableSetOf("UTC")) { it.toString() }
 
 private val tzdb = tryInitializeTimezoneDatabase {
-    TzdbOnFilesystem(Path.fromString(defaultTzdbPath()))
+    TzdbOnFilesystem(Path.fromStringTrusted(defaultTzdbPath()))
 }
 
 internal expect fun defaultTzdbPath(): String

@@ -73,10 +73,14 @@ class BundledTimeZoneContextTest {
         val tzm = BundledTimeZoneContext.get("Europe/Moscow")
         assertNotNull(tzm)
         assertEquals("Europe/Moscow", tzm.id)
-        assertFailsWith<IllegalTimeZoneException> { BundledTimeZoneContext.get("Mars/Standard") }
-        assertFailsWith<IllegalTimeZoneException> { BundledTimeZoneContext.get("UTC+X") }
-        assertNull(BundledTimeZoneContext.getOrNull("Mars/Standard"))
-        assertNull(BundledTimeZoneContext.getOrNull("UTC+X"))
+        for (id in listOf(
+            "Mars/Standard", "UTC+X", "posixrules", "localtime", "posix", "right", "Factory",
+            "Europe//Berlin", "Europe/Berlin/", "/usr/share/zoneinfo/Europe/Berlin",
+            "posix/Europe/Berlin", "right/Europe/Berlin",
+        )) {
+            assertFailsWith<IllegalTimeZoneException> { BundledTimeZoneContext.get(id) }
+            assertNull(BundledTimeZoneContext.getOrNull(id))
+        }
     }
 
     // from 310bp

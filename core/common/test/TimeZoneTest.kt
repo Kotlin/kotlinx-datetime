@@ -79,16 +79,21 @@ class TimeZoneTest {
         val tzm = TimeZoneContext.System.get("Europe/Moscow")
         assertNotNull(tzm)
         assertEquals("Europe/Moscow", tzm.id)
-        // TODO: Check known offsets from UTC for particular moments
-
-        assertFailsWith<IllegalTimeZoneException> { TimeZoneContext.System.get("Mars/Standard") }
-        assertFailsWith<IllegalTimeZoneException> { TimeZoneContext.System.get("UTC+X") }
+        for (id in listOf(
+            "Mars/Standard", "UTC+X", "posixrules", "localtime", "posix", "right", "Factory",
+            "Europe//Berlin", "Europe/Berlin/", "/usr/share/zoneinfo/Europe/Berlin",
+            "posix/Europe/Berlin", "right/Europe/Berlin",
+        )) {
+            assertFailsWith<IllegalTimeZoneException> { TimeZoneContext.System.get(id) }
+            assertNull(TimeZoneContext.System.getOrNull(id))
+        }
     }
 
     @Test
     fun ofFailsOnInvalidOffset() {
         for (v in UtcOffsetTest.invalidUtcOffsetStrings) {
             assertFailsWith<IllegalTimeZoneException> { TimeZoneContext.System.get(v) }
+            assertNull(TimeZoneContext.System.getOrNull(v))
         }
     }
 
