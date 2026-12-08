@@ -22,7 +22,7 @@ internal class Path(val isAbsolute: Boolean, val components: List<String>) {
     }
 
     companion object {
-        fun fromString(path: String): Path {
+        fun fromStringTrusted(path: String): Path {
             val absolutePath = path.startsWith("/")
             val components = path.split("/").filter { it.isNotEmpty() }
             return Path(absolutePath, components)

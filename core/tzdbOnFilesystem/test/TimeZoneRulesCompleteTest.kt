@@ -84,7 +84,7 @@ private fun runUnixCommand(command: String): Sequence<String> = sequence {
 
 private fun parseZdumpLine(line: String): ZdumpLine {
     val parts = line.indexOf("  ")
-    val path = Path.fromString(line.substring(0, parts))
+    val path = Path.fromStringTrusted(line.substring(0, parts))
     val equalSign = line.indexOf(" = ")
     val firstDate = line.substring(parts + 2, equalSign)
     val isDstStart = line.indexOf(" isdst=")

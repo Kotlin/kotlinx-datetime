@@ -88,22 +88,16 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
         if (id.length <= 1 || tzdbUnneededFiles.matches(id)) {
             throw IllegalTimeZoneException("Timezone ID '$id' is not valid")
         }
-        val idAsPath = Path.fromString(id)
-        if (idAsPath.isAbsolute) { throw IllegalTimeZoneException("Timezone ID '$idAsPath' must not begin with a '/'") }
-        if (idAsPath.components.any { it == ".." }) {
-            throw IllegalTimeZoneException("'$idAsPath' must not contain '..' as a component")
-        }
-        val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPath.components)
+        val idAsPathComponents = timeZoneIdToComponents(id) { throw IllegalTimeZoneException("Timezone ID '$id' $it") }
+        val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPathComponents)
         val contents = file.toString().readBytes() ?: throw IllegalTimeZoneException("File '$file' not found")
         return RuleBasedTimeZone(readTzFileToRules(contents), id, this)
     }
 
     override fun getOrNull(id: String): TimeZone? {
         if (id.length <= 1 || tzdbUnneededFiles.matches(id)) { return null }
-        val idAsPath = Path.fromString(id)
-        if (idAsPath.isAbsolute) { return null }
-        if (idAsPath.components.any { it == ".." }) { return null }
-        val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPath.components)
+        val idAsPathComponents = timeZoneIdToComponents(id) { return null }
+        val file = Path(tzdbPath.isAbsolute, tzdbPath.components + idAsPathComponents)
         val contents = file.toString().readBytes() ?: return null
         return RuleBasedTimeZone(readTzFileToRules(contents), id, this)
     }
@@ -115,13 +109,31 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
     override fun toString(): String = "TzdbOnFilesystem(tzdbPath=$tzdbPath)"
 }
 
+// https://www.iana.org/time-zones/theory
+private inline fun timeZoneIdToComponents(id: String, onError: (String) -> Nothing): List<String> {
+    if (id.startsWith("/")) { onError("begins with a '/'") }
+    if (id.endsWith("/")) { onError("ends with a '/'") }
+    val components = id.split("/")
+    components.forEach {
+        val message = when {
+            it.isEmpty() -> "includes '//'"
+            it == "." -> "includes '.' as a component"
+            it == ".." -> "includes '..' as a component"
+            else -> null
+        }
+        message?.let { onError(it) }
+    }
+    return components
+}
+
 // taken from https://github.com/tzinfo/tzinfo/blob/9953fc092424d55deaea2dcdf6279943f3495724/lib/tzinfo/data_sources/zoneinfo_data_source.rb#L354
 private val tabPaths = listOf("zone1970.tab", "zone.tab", "tab/zone_sun.tab")
 
 /** The files that sometimes lie in the `zoneinfo` directory but aren't actually time zones. */
 private val tzdbUnneededFiles: Regex = Regex(
     // taken from https://github.com/tzinfo/tzinfo/blob/9953fc092424d55deaea2dcdf6279943f3495724/lib/tzinfo/data_sources/zoneinfo_data_source.rb#L88C29-L97C21
-    "\\+VERSION|leapseconds|localtime|posix|posixrules|right|SECURITY|src|timeconfig|" +
+    "\\+VERSION|leapseconds|localtime|posixrules|SECURITY|timeconfig|" +
+    "(posix|right|src)(/.*)?|" +
     // replicating https://github.com/tzinfo/tzinfo/blob/9953fc092424d55deaea2dcdf6279943f3495724/lib/tzinfo/data_sources/zoneinfo_data_source.rb#L442
     ".*\\..*|" +
     // taken from https://github.com/HowardHinnant/date/blob/ab37c362e35267d6dee02cb47760f9e9c669d3be/src/tz.cpp#L2863-L2874
@@ -132,7 +144,7 @@ private val tzdbUnneededFiles: Regex = Regex(
 internal fun tzdbPaths(defaultTzdbPath: Path?) = sequence {
     defaultTzdbPath?.let { yield(it) }
     // taken from https://github.com/tzinfo/tzinfo/blob/9953fc092424d55deaea2dcdf6279943f3495724/lib/tzinfo/data_sources/zoneinfo_data_source.rb#L70
-    yieldAll(listOf("/usr/share/zoneinfo", "/usr/share/lib/zoneinfo", "/etc/zoneinfo").map { Path.fromString(it) })
+    yieldAll(listOf("/usr/share/zoneinfo", "/usr/share/lib/zoneinfo", "/etc/zoneinfo").map { Path.fromStringTrusted(it) })
     currentSystemTimeZonePath?.splitTimeZonePath()?.first?.let { yield(it) }
 }
 

@@ -11,6 +11,6 @@ import platform.posix.*
 
 internal fun chaseSymlinks(name: String): Path? = memScoped {
     val buffer = allocArray<ByteVar>(PATH_MAX)
-    realpath(name, buffer)?.let { Path.fromString(it.toKString()) }
+    realpath(name, buffer)?.let { Path.fromStringTrusted(it.toKString()) }
 }
 
