@@ -83,6 +83,33 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
         tabPaths.any { path.containsFile(it) }
     } ?: throw IllegalStateException("Could not find the path to the timezone database")
 
+    /**
+     * The timezone database version, included in [toString] for debugging purposes.
+     *
+     * It's lazily computed, as it's only useful during debugging.
+     * We ignore any failures that happen while computing it, as it's merely a nice-to-have thing.
+     */
+    @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
+    private val tzdataHeader by lazy {
+        runCatching {
+            // `tzdata.zi` contains a header of the form `# version SOMETHING`, which we want to show during debugging.
+            // MacOS also includes the `+VERSION` file with just `SOMETHING` as its contents, but it's less portable.
+            val tzdata = Path(tzdbPath.isAbsolute, tzdbPath.components + "tzdata.zi")
+            val handler = fopen(tzdata.toString(), "rb") ?: return@runCatching null
+            try {
+                val size = 32 // more than enough to fit "# version 2026f-rearguard\n"
+                val buffer = ByteArray(size)
+                val readAmount = fread(buffer.refTo(0), size.convert<size_t>(), 1u, handler)
+                if (readAmount.convert<ULong>() == 1uL) {
+                    buffer.decodeToString().lineSequence().first().removePrefix("# version ")
+                } else {
+                    null
+                }
+            } finally {
+                fclose(handler)
+            }
+        }.getOrNull()
+    }
 
     override fun get(id: String): TimeZone {
         if (id.length <= 1 || tzdbUnneededFiles.matches(id)) {
@@ -106,7 +133,7 @@ private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDataba
         val _ = tzdbPath.tryTraverseDirectory(exclude = tzdbUnneededFiles) { add(it.toString()) }
     }
 
-    override fun toString(): String = "TzdbOnFilesystem(tzdbPath=$tzdbPath)"
+    override fun toString(): String = "TzdbOnFilesystem(tzdbPath=$tzdbPath,tzdataHeader=$tzdataHeader)"
 }
 
 // https://www.iana.org/time-zones/theory

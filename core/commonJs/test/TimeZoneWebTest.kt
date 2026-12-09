@@ -5,6 +5,16 @@
 
 package kotlinx.datetime.test
 
+import kotlinx.datetime.*
 import kotlin.time.Instant
+import kotlin.test.*
 
 actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.fromEpochSeconds(Int.MAX_VALUE.toLong())
+
+class TimeZoneWebTest {
+    // Freely change this test. Any `toString()` implementation that includes the id is permitted by the contract.
+    @Test
+    fun testTimeZoneToString() {
+        assertEquals("Europe/Berlin[JsJoda]", TimeZoneContext.System.get("Europe/Berlin").toString())
+    }
+}

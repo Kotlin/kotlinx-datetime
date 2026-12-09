@@ -302,6 +302,14 @@ class TimeZoneNativeTest {
         assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Australia/Sydney")!!, australiaSydneyBehavior)
         assertTimeZoneHasBehavior(timeZoneByIdFoundationOrNull("Europe/Moscow")!!, europeMoscowBehavior)
     }
+
+    // Freely change this test. Any `toString()` implementation that includes the id is permitted by the contract.
+    @Test
+    fun testTimeZoneToStringFoundation() {
+        val regex = Regex("""Europe/Berlin\[FoundationTimeZone, version \d{4}[a-z]\]""")
+        val tzString = timeZoneByIdFoundationOrNull("Europe/Berlin").toString()
+        assertTrue(regex.matches(tzString), tzString)
+    }
 }
 
 actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE
