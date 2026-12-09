@@ -38,24 +38,4 @@ class BundledTimeZoneFuzzFindings {
         val berlin = BundledTimeZoneContext.get("Europe/Berlin")
         assertFailsWith<Throwable> { berlin.offsetAt(instant) }
     }
-
-    // ===============================================================================================================
-    // F10 [LOW] `is FixedOffsetTimeZone` depends on the database
-    //
-    // What happens: region identifiers with constant rules (Etc/UTC, Etc/GMT+5, Etc/Greenwich) are
-    //               FixedOffsetTimeZone in the system database on the JVM (`TimeZone.ofZone`), but RuleBasedTimeZone
-    //               in the bundled one, so code that checks the type behaves differently depending on the context.
-    //               Parsing of the fixed-offset identifiers themselves ("UTC+3", "GMT-01:30", "+0530") agreed
-    //               on 2M cases.
-    // Found by:     slice zi.ids; oracle: Bundled vs System.
-    // Property:     BundledTimeZoneFuzzTest.identifiersMeanTheSameKindOfZoneInBothDatabases
-    // ===============================================================================================================
-
-    @Test
-    fun f10_fixedRuleRegionsAreNotFixedOffsetTimeZones() {
-        assertNotEquals(
-            TimeZoneContext.System.get("Etc/UTC") is FixedOffsetTimeZone,
-            BundledTimeZoneContext.get("Etc/UTC") is FixedOffsetTimeZone,
-        )
-    }
 }
