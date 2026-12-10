@@ -98,7 +98,8 @@ private object SystemTimeZone: TimeZone() {
     override val id: String get() = "SYSTEM"
 
     override fun standardOffsetAt(instant: Instant): Nothing = throw UnsupportedOperationException(
-        "Use TimeZoneContext.Bundled from kotlinx-datetime-zoneinfo to obtain standard offset information"
+        "Use TimeZoneContext.Bundled from kotlinx-datetime-zoneinfo to obtain standard offset information. " +
+        "See <https://github.com/Kotlin/kotlinx-datetime#timezone-databases>"
     )
 
     /* https://github.com/js-joda/js-joda/blob/8c1a7448db92ca014417346049fb64b55f7b1ac1/packages/core/src/zone/SystemDefaultZoneRules.js#L21-L24 */

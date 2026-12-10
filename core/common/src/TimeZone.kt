@@ -87,7 +87,20 @@ public abstract class TimeZone internal constructor() {
      * using exactly the "standard offset".
      * To acquire the UTC offset that is actually in effect at a given [instant], use [offsetAt].
      *
+     * In the vast majority of time zones, the UTC offset during the daylight saving time is numerically larger
+     * than the standard offset.
+     * However, there are also time zones where the daylight saving time offset is smaller than the standard offset.
+     * This is known as the "negative DST".
+     * For example, in Dublin, in 2026, the daylight saving time has the offset
+     * `+00:00` and begins on October 25th, whereas the standard offset is `+01:00`
+     * and stays in effect from March 29th to October 25th.
+     * Some platforms don't support negative DST and instead swap the definitions of standard and daylight saving
+     * times—meaning that in Dublin, in 2026, the daylight saving time is defined to have the offset of `+01:00`
+     * and stay in effect during the summer.
+     * Both implementations of [standardOffsetAt] are considered to be valid.
+     *
      * @sample kotlinx.datetime.test.samples.TimeZoneSamples.standardOffsetAt
+     * @throws UnsupportedOperationException if standard offset information is not available in this implementation.
      */
     public abstract fun standardOffsetAt(instant: Instant): UtcOffset
 
@@ -264,9 +277,6 @@ public class FixedOffsetTimeZone internal constructor(
 
     override fun offsetAt(instant: Instant): UtcOffset = offset
 
-    // TODO: in theory, a fixed-offset time zone may have a different standard offset
-    // if it has both 1) a "permanent DST" and 2) historic changes to the rules rules stripped out.
-    // In practice, this never happens with the current implementations.
     override fun standardOffsetAt(instant: Instant): UtcOffset = offset
 
     override fun offsetInfoFor(dateTime: LocalDateTime): LocalDateTimeOffsetInfo =

@@ -167,7 +167,9 @@ public interface TimeZoneContext: TimeZoneDatabase, TimeZoneIdProvider {
          *   Otherwise, the [IllegalTimeZoneException] is thrown.
          *   This behavior is likely to change in the future to use the `Temporal.js` timezone database
          *   once `Temporal.js` gets widely adopted.
-         *   See https://github.com/Kotlin/kotlinx-datetime/blob/master/README.md#note-about-time-zones-in-js
+         *   See https://github.com/Kotlin/kotlinx-datetime/blob/master/README.md#note-about-timezonecontextsystem-on-js
+         *   The time zones acquired from `@js-joda/timezone` do not support querying the standard offset information,
+         *   and [TimeZone.standardOffsetAt] throws an [UnsupportedOperationException].
          * - Wasm/WASI:
          *   if the `kotlinx-datetime-zoneinfo` artifact is added to the project
          *   as a dependency, it is used to obtain the timezone rules.
