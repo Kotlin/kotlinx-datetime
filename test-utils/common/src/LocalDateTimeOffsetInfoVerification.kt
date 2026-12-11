@@ -295,19 +295,32 @@ fun assertTimeZoneHasBehavior(
         for (index in 0..(behavior.transitions.size - 2)) {
             val startInstant = behavior.transitions[index].transitionInstant
             val endInstant = behavior.transitions[index + 1].transitionInstant
-            val steps = 5
-            val delta = (endInstant - startInstant) / (steps + 2)
-            var instant = startInstant + delta
-            if (standardOffsetInfoPrecision != StandardOffsetInfoPrecision.SPLIT_BY_YEAR_BOUNDARIES ||
+            when {
+                standardOffsetInfoPrecision != StandardOffsetInfoPrecision.SPLIT_BY_YEAR_BOUNDARIES ||
                 behavior.types[behavior.transitions[index].after].standardOffset ==
-                behavior.types[behavior.transitions[index + 1].after].standardOffset
-            ) {
-                repeat(steps) {
-                    assertEquals(
-                        behavior.types[behavior.transitions[index].after].standardOffset,
-                        timeZone.standardOffsetAt(instant)
-                    )
-                    instant += delta
+                behavior.types[behavior.transitions[index + 1].after].standardOffset -> {
+                    val steps = 5
+                    val delta = (endInstant - startInstant) / (steps + 2)
+                    var instant = startInstant + delta
+                    repeat(steps) {
+                        assertEquals(
+                            behavior.types[behavior.transitions[index].after].standardOffset,
+                            timeZone.standardOffsetAt(instant)
+                        )
+                        instant += delta
+                    }
+                }
+                else -> {
+                    val startYear = startInstant.toLocalDateTime(timeZone).year
+                    val endYear = endInstant.toLocalDateTime(timeZone).year
+                    for (year in startYear..<endYear) {
+                        // the midnight of Jan 2nd +0000 is in the same year in all time zones
+                        val instant = LocalDateTime(year, Month.JANUARY, 2, 0, 0).toInstant(TimeZone.UTC)
+                        assertEquals(
+                            behavior.types[behavior.transitions[index].after].standardOffset,
+                            timeZone.standardOffsetAt(instant)
+                        )
+                    }
                 }
             }
         }

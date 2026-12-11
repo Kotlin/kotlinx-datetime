@@ -25,7 +25,9 @@ internal class TzdbInRegistry: TimeZoneDatabase {
                     when (record) {
                         is PerYearZoneRulesDataWithoutTransitions -> {
                             val lastOffset = offsets.lastOrNull()
-                            if (lastOffset != record.standardOffset) {
+                            if (lastOffset != record.standardOffset ||
+                                standardOffsets.lastOrNull() != record.standardOffset
+                            ) {
                                 lastOffset?.let {
                                     transitionEpochSeconds.add(START_OF_YEAR.toInstant(year, it).epochSeconds)
                                 }
@@ -57,7 +59,10 @@ internal class TzdbInRegistry: TimeZoneDatabase {
                                 // occasionally, there are transitions that have no effect at all, whose purpose is
                                 // just to fulfill the contract that there are either two or zero transitions per year.
                                 // We skip such transitions entirely to simplify handling.
-                                if (offsets.last() != transition.offsetAfter) {
+                                if (
+                                    offsets.last() != transition.offsetAfter ||
+                                    standardOffsets.last() != record.standardOffset
+                                ) {
                                     transitionEpochSeconds.add(time.toInstant(transition.offsetBefore).epochSeconds)
                                     offsets.add(transition.offsetAfter)
                                     standardOffsets.add(record.standardOffset)
