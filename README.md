@@ -548,11 +548,17 @@ which may be prohibitively much.
 Carefully evaluate whether the risk of using an outdated timezone database provided by the system
 is severe enough to justify this tradeoff.
 
-##### Note about time zones in JS
+##### Note about `TimeZoneContext.System` on JS
 
-By default, there's only one time zone available in Kotlin/JS: the `SYSTEM` time zone with a fixed offset.
+By default, there's only one time zone available in `TimeZoneContext.System` on Kotlin/JS:
+the `SYSTEM` time zone with an offset obtained from the
+[`Date()` API](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date).
 
-If you want to use all time zones in the Kotlin/JS platform, you need to add the following npm dependency
+`TimeZoneContext.Bundled` may be used instead of `TimeZoneContext.System` to obtain an up-to-date version
+of the timezone database.
+
+Alternatively, an integration with `@js-joda/timezone` is provided.
+To access it, add the following npm dependency
 (replace X.X.X below with the latest version [from here](https://www.npmjs.com/package/@js-joda/timezone?activeTab=versions)):
 
 ```kotlin
@@ -581,7 +587,13 @@ val jsJodaTz = JsJodaTimeZoneModule
 
 This code can be placed in any file in the Kotlin/JS source set.
 
-##### Note about time zones in Wasm/JS
+Note that the timezone data provided by `js-joda` is limited:
+* Recurring timezone rules are not extrapolated indefinitely into the future.
+  As of writing, the knowledge cutoff is the year 2038, after which no time transitions are recognized.
+* The timezone data does not distinguish between standard and daylight saving times.
+  For time zones backed by js-joda data, `TimeZone.standardOffsetAt` fails with an `UnsupportedOperationException`.
+
+##### Note about `TimeZoneContext.System` on Wasm/JS
 
 Wasm/JS uses the same time zone support as JS, so almost the same instructions apply.
 
