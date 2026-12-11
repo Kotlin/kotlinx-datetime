@@ -315,17 +315,20 @@ fun assertTimeZoneHasBehavior(
                     /* The registry only stores one standard offset per year, so in a year where the standard offset
                     changes, either the old or the new one may be used for the whole year.
                     Only check the years that are entirely inside the interval with the given standard offset. */
-                    val standardOffset = behavior.types[behavior.transitions[index].after].standardOffset
-                    val standardOffsetChangesAtStart =
-                        behavior.types[behavior.transitions[index].before].standardOffset != standardOffset
-                    val startYear = startInstant.toLocalDateTime(timeZone).year
-                    val endYear = endInstant.toLocalDateTime(timeZone).year
-                    val firstYear = if (standardOffsetChangesAtStart) startYear + 1 else startYear
-                    for (year in firstYear..<endYear) {
+                    val standardOffsetBeforeFirst = behavior.types[behavior.transitions[index].before].standardOffset
+                    val standardOffsetAfterFirst = behavior.types[behavior.transitions[index].after].standardOffset
+                    val standardOffsetAfterSecond = behavior.types[behavior.transitions[index + 1].after].standardOffset
+                    val startYear = startInstant.toLocalDateTime(timeZone).year.let {
+                        if (standardOffsetBeforeFirst != standardOffsetAfterFirst) it + 1 else it
+                    }
+                    val endYear = endInstant.toLocalDateTime(timeZone).year.let {
+                        if (standardOffsetAfterFirst != standardOffsetAfterSecond) it - 1 else it
+                    }
+                    for (year in startYear..endYear) {
                         // the midnight of Jan 2nd +0000 is in the same year in all time zones
                         val instant = LocalDateTime(year, Month.JANUARY, 2, 0, 0).toInstant(TimeZone.UTC)
                         assertEquals(
-                            standardOffset,
+                            standardOffsetAfterFirst,
                             timeZone.standardOffsetAt(instant),
                             "standard offset in $timeZone at $instant"
                         )
