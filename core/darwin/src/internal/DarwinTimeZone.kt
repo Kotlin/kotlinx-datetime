@@ -12,6 +12,7 @@ import kotlin.time.Instant
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(UnsafeNumber::class, ExperimentalForeignApi::class)
 internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val id: String) : TimeZone() {
 
     override fun offsetAt(instant: Instant): UtcOffset =
@@ -19,7 +20,6 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
         to avoid NSTimeZone rounding it up to S.124. */
         infoAtNsDate(instant.toNSDateRoundingDownToMillisecond())
 
-    @OptIn(UnsafeNumber::class, ExperimentalForeignApi::class)
     override fun standardOffsetAt(instant: Instant): UtcOffset {
         val nsDate = instant.toNSDateRoundingDownToMillisecond()
         val totalOffsetSeconds = nsTimeZone.secondsFromGMTForDate(nsDate) 
@@ -34,7 +34,6 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
      * must be duplicated there to maintain consistent behavior across
      * all platforms.
      */
-    @OptIn(UnsafeNumber::class, ExperimentalForeignApi::class)
     override fun offsetInfoFor(dateTime: LocalDateTime): LocalDateTimeOffsetInfo {
         val calendar = NSCalendar.calendarWithIdentifier(NSCalendarIdentifierISO8601)
             ?.apply { timeZone = nsTimeZone }
@@ -137,7 +136,6 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
         }
     }
 
-    @OptIn(UnsafeNumber::class, ExperimentalForeignApi::class)
     private fun infoAtNsDate(nsDate: NSDate): UtcOffset {
         val offsetSeconds = nsTimeZone.secondsFromGMTForDate(nsDate)
         return UtcOffset(seconds = offsetSeconds.convert())
