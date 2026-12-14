@@ -9,14 +9,11 @@ import kotlinx.datetime.*
 import kotlinx.datetime.internal.JSJoda.ZoneId
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlin.js.*
 import kotlin.sequences.sequence
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.nanoseconds
 
 private val jodaTzdb: Result<TimeZoneDatabase?> = runCatching {
     /**

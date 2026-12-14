@@ -73,19 +73,12 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
     }
 
     override fun transitionsAfter(instant: Instant) = sequence {
-        var instant = instant
-        val distantFuture = NSDate.distantFuture.toKotlinInstant()
-        while (instant < distantFuture) {
-            val nsDate = nsTimeZone.nextDaylightSavingTimeTransitionAfterDate(
-                instant.toNSDateRoundingDownToMillisecond()
-            ) ?: return@sequence
-            val offsetAfter = infoAtNsDate(nsDate)
-            val offsetBefore = infoAtNsDate(nsDate.dateByAddingTimeInterval(-1.0))
-            val newInstant = nsDate.toKotlinInstant()
-            if (offsetBefore != offsetAfter) {
-                yield(LocalDateTimeOffsetInfo.Transition(newInstant, offsetBefore, offsetAfter))
-            }
-            instant = newInstant
+        var nsDate = instant.toNSDateRoundingDownToMillisecond()
+        val distantFuture = NSDate.distantFuture
+        while (nsDate.compare(distantFuture) == NSOrderedAscending) {
+            val newNsDate = nsTimeZone.nextDaylightSavingTimeTransitionAfterDate(nsDate) ?: return@sequence
+            transitionAtKnownTransitionNsDate(newNsDate)?.let { yield(it) }
+            nsDate = newNsDate
         }
     }
 
@@ -139,15 +132,7 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
                     }
                     nextUpperBound = newNextUpperBound
                 }
-                else -> {
-                    val offsetAfter = infoAtNsDate(lastTransition)
-                    val offsetBefore = infoAtNsDate(lastTransition.dateByAddingTimeInterval(-1.0))
-                    if (offsetBefore != offsetAfter) {
-                        yield(LocalDateTimeOffsetInfo.Transition(
-                            lastTransition.toKotlinInstant(), offsetBefore, offsetAfter
-                        ))
-                    }
-                }
+                else -> transitionAtKnownTransitionNsDate(lastTransition)?.let { yield(it) }
             }
         }
     }
@@ -156,6 +141,18 @@ internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val i
     private fun infoAtNsDate(nsDate: NSDate): UtcOffset {
         val offsetSeconds = nsTimeZone.secondsFromGMTForDate(nsDate)
         return UtcOffset(seconds = offsetSeconds.convert())
+    }
+
+    private fun transitionAtKnownTransitionNsDate(nsDate: NSDate): LocalDateTimeOffsetInfo.Transition? {
+        val offsetAfter = infoAtNsDate(nsDate)
+        val offsetBefore = infoAtNsDate(nsDate.dateByAddingTimeInterval(-1.0))
+        return if (offsetBefore != offsetAfter) {
+            LocalDateTimeOffsetInfo.Transition(
+                nsDate.toKotlinInstant(), offsetBefore, offsetAfter
+            )
+        } else {
+            null
+        }
     }
 
     public override fun toString(): String = "$id[FoundationTimeZone, version ${NSTimeZone.timeZoneDataVersion}]"

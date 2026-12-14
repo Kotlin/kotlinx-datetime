@@ -133,7 +133,7 @@ internal class TimeZoneRules(
             val firstIndex = transitionEpochSeconds.binarySearch(epochSeconds).let {
                 (it + 1).absoluteValue
             }
-            for (index in firstIndex..(transitionEpochSeconds.size - 1)) {
+            for (index in firstIndex..<transitionEpochSeconds.size) {
                 if (offsets[index] != offsets[index + 1]) {
                     yield(LocalDateTimeOffsetInfo.Transition(
                         Instant.fromEpochSeconds(transitionEpochSeconds[index]),
