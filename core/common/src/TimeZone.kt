@@ -338,9 +338,15 @@ public class FixedOffsetTimeZone internal constructor(
 
     override fun toString(): String = "$id[FixedOffsetTimeZone]"
 
-    override fun transitionsAfter(instant: Instant): Sequence<Nothing> = emptySequence()
+    /**
+     * Returns an empty sequence of [time transitions][LocalDateTimeOffsetInfo.Transition].
+     */
+    override fun transitionsAfter(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition> = emptySequence()
 
-    override fun transitionsBefore(instant: Instant): Sequence<Nothing> = emptySequence()
+    /**
+     * Returns an empty sequence of [time transitions][LocalDateTimeOffsetInfo.Transition].
+     */
+    override fun transitionsBefore(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition> = emptySequence()
 
     override fun equals(other: Any?): Boolean =
         this === other || other is FixedOffsetTimeZone && this.id == other.id
