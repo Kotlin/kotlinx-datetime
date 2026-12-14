@@ -8,6 +8,7 @@ package kotlinx.datetime.test
 import kotlinx.datetime.*
 import kotlinx.datetime.testing.*
 import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
 import kotlin.test.*
 
 actual val RELIABLE_TRANSITIONS = Instant.DISTANT_PAST..Instant.DISTANT_FUTURE
@@ -21,4 +22,18 @@ class TimeZoneJvmTest {
         val tzString = TimeZoneContext.System.get("Europe/Berlin").toString()
         assertTrue(regex.matches(tzString), tzString)
     }
+
+    @Test
+    fun testTransitionsBeforeAndAfterInDistantFuture() {
+        val tz = TimeZoneContext.System.get("Europe/Berlin")
+        // Won't crash if starting `transitionsBefore` or `transitionsAfter` at the max instant:
+        assertEquals(
+            LocalDateTimeOffsetInfo.Transition(Instant.parse("+999999999-10-31T03:00:00+02:00"), UtcOffset(2), UtcOffset(1)),
+            tz.transitionsBefore(java.time.Instant.MAX.toKotlinInstant()).first()
+        )
+        assertNull(tz.transitionsAfter(java.time.Instant.MAX.toKotlinInstant()).firstOrNull())
+        // Will stop after going beyond the max LocalDateTime:
+        assertEquals(2, tz.transitionsAfter(Instant.parse("+999999999-01-01T00:00:00Z")).toList().size)
+    }
+
 }
