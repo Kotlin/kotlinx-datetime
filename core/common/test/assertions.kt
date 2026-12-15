@@ -10,8 +10,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.fail
 import kotlin.time.Duration.Companion.minutes
 
-@Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
-@kotlin.internal.InlineOnly
+@Suppress("INVISIBLE_MEMBER")
 internal inline fun <T> assertArithmeticFails(message: String? = null, f: () -> T) {
     assertFailsWith<DateTimeArithmeticException>(message) {
         val result = f()
@@ -19,8 +18,7 @@ internal inline fun <T> assertArithmeticFails(message: String? = null, f: () -> 
     }
 }
 
-@Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
-@kotlin.internal.InlineOnly
+@Suppress("INVISIBLE_MEMBER")
 internal inline fun <T> assertInvalidFormat(message: String? = null, f: () -> T) {
     assertFailsWith<DateTimeFormatException>(message) {
         val result = f()
@@ -28,8 +26,7 @@ internal inline fun <T> assertInvalidFormat(message: String? = null, f: () -> T)
     }
 }
 
-@Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
-@kotlin.internal.InlineOnly
+@Suppress("INVISIBLE_MEMBER")
 internal inline fun <T> assertIllegalArgument(message: String? = null, f: () -> T) {
     assertFailsWith<IllegalArgumentException>(message) {
         val result = f()
