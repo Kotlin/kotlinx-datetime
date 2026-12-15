@@ -64,6 +64,39 @@ internal class JvmTimeZone(@JvmField val actualZoneId: ZoneId) : TimeZone() {
         )
     }
 
+    override fun transitionsAfter(instant: Instant) = sequence {
+        var current = instant.toJavaInstant().also {
+            // old JDKs can't process instants larger than the max LocalDateTime
+            if (it > maxSafeInstantForTransitionProcessing) return@sequence
+        }
+        val rules = actualZoneId.rules
+        while (true) {
+            val transition = rules.nextTransition(current) ?: break
+            yield(LocalDateTimeOffsetInfo.Transition(
+                transition.instant.toKotlinInstant(),
+                transition.offsetBefore.toKotlinUtcOffset(),
+                transition.offsetAfter.toKotlinUtcOffset(),
+            ))
+            current = transition.instant
+        }
+    }
+
+    override fun transitionsBefore(instant: Instant) = sequence {
+        var current = minOf( // old JDKs can't process instants larger than the max LocalDateTime
+            instant.toJavaInstant(), maxSafeInstantForTransitionProcessing
+        ).plusNanos(1) // `previousTransition` skips the transition exactly at `current`
+        val rules = actualZoneId.rules
+        while (true) {
+            val transition = rules.previousTransition(current) ?: break
+            yield(LocalDateTimeOffsetInfo.Transition(
+                transition.instant.toKotlinInstant(),
+                transition.offsetBefore.toKotlinUtcOffset(),
+                transition.offsetAfter.toKotlinUtcOffset(),
+            ))
+            current = transition.instant
+        }
+    }
+
     override fun equals(other: Any?): Boolean =
         other is JvmTimeZone && actualZoneId == other.actualZoneId
 
@@ -71,4 +104,9 @@ internal class JvmTimeZone(@JvmField val actualZoneId: ZoneId) : TimeZone() {
 
     override fun toString(): String =
         "$actualZoneId[JVM, version ${ZoneRulesProvider.getVersions(actualZoneId.id).keys.lastOrNull()}]"
+}
+
+private val maxSafeInstantForTransitionProcessing: java.time.Instant by lazy {
+    java.time.LocalDateTime.MAX.toInstant(java.time.ZoneOffset.UTC)
+        .minus(19, java.time.temporal.ChronoUnit.HOURS) // 18 hours is the max UTC offset, + one hour of leeway
 }

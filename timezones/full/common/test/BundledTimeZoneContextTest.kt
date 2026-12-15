@@ -228,6 +228,7 @@ class BundledTimeZoneContextTest {
         assertTimeZoneHasBehavior(TimeZoneContext.Bundled.get("Europe/Berlin"), europeBerlinBehavior)
         assertTimeZoneHasBehavior(TimeZoneContext.Bundled.get("Australia/Sydney"), australiaSydneyBehavior)
         assertTimeZoneHasBehavior(TimeZoneContext.Bundled.get("Europe/Moscow"), europeMoscowBehavior)
+        assertTimeZoneHasBehavior(TimeZoneContext.Bundled.get("Europe/London"), europeLondonBehavior)
     }
 
     /** Tests that fixed-offset time zones are the same as in [TimeZoneContext.System]. */

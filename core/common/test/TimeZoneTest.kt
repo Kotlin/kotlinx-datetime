@@ -278,6 +278,11 @@ class TimeZoneTest {
             europeMoscowBehavior.limit(RELIABLE_TRANSITIONS),
             STANDARD_OFFSET_INFO_PRECISION
         )
+        assertTimeZoneHasBehavior(
+            TimeZoneContext.System.get("Europe/London"),
+            europeLondonBehavior.limit(RELIABLE_TRANSITIONS),
+            STANDARD_OFFSET_INFO_PRECISION
+        )
     }
 
     private fun LocalDateTime(year: Int, month: Int, day: Int) = LocalDateTime(year, month, day, 0, 0)

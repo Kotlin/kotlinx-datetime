@@ -32,6 +32,15 @@ import kotlin.time.Instant
  * Similarly, on the Darwin platforms, there are `TimeZone.toNSTimeZone()` and `NSTimeZone.toKotlinTimeZone()` extension
  * functions.
  *
+ * ### Note on future instants
+ *
+ * Keep in mind that for the future moments, a [TimeZone] object only provides an estimate based on the current
+ * version of the timezone rules.
+ * For instance, as of writing, [transitionsAfter] called on `Europe/Berlin` enumerates two transitions in 2037,
+ * one in March, and the other in October.
+ * However, by 2037, daylight saving time transitions in Berlin may be abolished or moved to different dates.
+ * When dealing with future moments, do not treat [TimeZone] behaviors as authoritative and avoid caching the results.
+ *
  * ### Serializing a [TimeZone]
  *
  * Special care must be taken to serialize and deserialize a [TimeZone].
@@ -115,6 +124,51 @@ public abstract class TimeZone internal constructor() {
      * @sample kotlinx.datetime.test.samples.TimeZoneSamples.offsetInfoFor
      */
     public abstract fun offsetInfoFor(dateTime: LocalDateTime): LocalDateTimeOffsetInfo
+
+    /**
+     * Enumerates the [time transitions][LocalDateTimeOffsetInfo.Transition] taking place after the given [instant].
+     *
+     * This function returns a [Sequence] that yields the descriptions of moments when clocks are shifted
+     * backward or forward, known as transitions.
+     *
+     * The [moment][LocalDateTimeOffsetInfo.Transition.transitionInstant] when each transition happened
+     * is guaranteed to be strictly later than [instant].
+     *
+     * Transitions are yielded in their chronological order.
+     *
+     * **Note**: if the currently established rules of this [TimeZone] define yearly transitions
+     * to and from daylight saving time, the rules may get extrapolated indefinitely into the future,
+     * and the resulting sequence may contain hundreds of millions of elements.
+     * Make sure to exit the iteration early at some point, to avoid processing irrelevant dates in the distant future.
+     *
+     * @sample kotlinx.datetime.test.samples.TimeZoneSamples.transitionsAfter
+     */
+    public abstract fun transitionsAfter(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition>
+
+    /**
+     * Enumerates the [time transitions][LocalDateTimeOffsetInfo.Transition] taking place before or at
+     * the given [instant].
+     *
+     * This function returns a [Sequence] that yields the descriptions of moments when clocks are shifted
+     * backward or forward, known as transitions.
+     *
+     * The [moment][LocalDateTimeOffsetInfo.Transition.transitionInstant] when each transition happened
+     * is guaranteed to be *not later than* [instant].
+     *
+     * Transitions are yielded in their reverse chronological order.
+     *
+     * The sequence will stop yielding new values after reaching the earliest transition
+     * the time zone recognizes.
+     *
+     * **Note**: in cases where the timezone database is incomplete, a time zone may be represented by its rules
+     * for yearly transitions with no specified validity period for said rules.
+     * In that case, the rules may get extrapolated indefinitely into the past, and the resulting sequence may contain
+     * hundreds of millions of elements even for a reasonably chosen starting [instant].
+     * Make sure to exit the iteration early at some point, to avoid processing irrelevant dates in the distant past.
+     *
+     * @sample kotlinx.datetime.test.samples.TimeZoneSamples.transitionsBefore
+     */
+    public abstract fun transitionsBefore(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition>
 
     /**
      * Returns the debug representation of a time zone.
@@ -283,6 +337,16 @@ public class FixedOffsetTimeZone internal constructor(
         LocalDateTimeOffsetInfo.Regular(offset)
 
     override fun toString(): String = "$id[FixedOffsetTimeZone]"
+
+    /**
+     * Returns an empty sequence of [time transitions][LocalDateTimeOffsetInfo.Transition].
+     */
+    override fun transitionsAfter(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition> = emptySequence()
+
+    /**
+     * Returns an empty sequence of [time transitions][LocalDateTimeOffsetInfo.Transition].
+     */
+    override fun transitionsBefore(instant: Instant): Sequence<LocalDateTimeOffsetInfo.Transition> = emptySequence()
 
     override fun equals(other: Any?): Boolean =
         this === other || other is FixedOffsetTimeZone && this.id == other.id

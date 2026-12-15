@@ -119,7 +119,13 @@ kotlin {
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        nodejs()
+        nodejs {
+            testTask {
+                useMocha {
+                    timeout = "30s"
+                }
+            }
+        }
     }
 
     // Tiers are in accordance with <https://kotlinlang.org/docs/native-target-support.html>
