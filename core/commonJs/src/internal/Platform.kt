@@ -90,6 +90,7 @@ private val jodaTzdb: Result<TimeZoneDatabase?> = runCatching {
             zones[components[1]] = rules
         }
     }
+    @OptIn(ExperimentalForInheritanceTimeZoneApi::class)
     object : TimeZoneDatabase {
         override fun availableZoneIds(): Set<String> = zones.keys
         override fun getOrNull(id: String): TimeZone? = zones[id]?.let { RuleBasedTimeZone(it, id, this) }
@@ -97,6 +98,7 @@ private val jodaTzdb: Result<TimeZoneDatabase?> = runCatching {
     }
 }
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 private object SystemTimeZone: TimeZone() {
     override val id: String get() = "SYSTEM"
 
@@ -259,6 +261,7 @@ internal actual fun currentSystemDefaultTimeZone(): TimeZone =
         if (name == "SYSTEM") SystemTimeZone else systemTimezoneDatabase.get(name)
     }
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal actual val timeZoneDatabaseImpl: TimeZoneDatabase = object: TimeZoneDatabase {
     override fun get(id: String): TimeZone = if (id == "SYSTEM") {
         val name = ZoneId.systemDefault().id()

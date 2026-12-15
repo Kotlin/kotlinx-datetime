@@ -5,8 +5,7 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.*
 
 internal fun tryInitializeTimezoneDatabase(construct: () -> TimeZoneDatabase): TimeZoneDatabase = try {
     construct()
@@ -14,6 +13,7 @@ internal fun tryInitializeTimezoneDatabase(construct: () -> TimeZoneDatabase): T
     UninitializedTimeZoneDatabase(e)
 }
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal class UninitializedTimeZoneDatabase(val error: Throwable): TimeZoneDatabase {
     override fun get(id: String): TimeZone = throw error
     // Note: if a timezone database failed to initialize, it's an error, not a problem with a timezone, so we throw.

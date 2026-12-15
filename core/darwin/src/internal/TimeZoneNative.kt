@@ -5,11 +5,7 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.IllegalTimeZoneException
-import kotlinx.datetime.TimeZoneIdProvider
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.*
 import platform.Foundation.*
 
 internal fun timeZoneByIdFoundationOrNull(zoneId: String): TimeZone? = NSTimeZone.timeZoneWithName(zoneId)?.let {
@@ -30,6 +26,7 @@ private val tzdb = tryInitializeTimezoneDatabase {
 
 internal expect fun defaultTzdbPath(): String
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal actual val timeZoneDatabaseImpl: TimeZoneDatabase = object: TimeZoneDatabase {
     override fun get(id: String): TimeZone =
         if (tzdb !is UninitializedTimeZoneDatabase)

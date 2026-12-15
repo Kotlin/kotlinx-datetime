@@ -10,7 +10,8 @@ import kotlinx.cinterop.*
 import platform.windows.*
 import kotlin.experimental.*
 
-internal class TzdbInRegistry: TimeZoneDatabase {
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
+internal class TzdbInRegistry : TimeZoneDatabase {
 
     // TODO: starting version 1703 of Windows 10, the ICU library is also bundled, with more accurate/ timezone information.
     // When Kotlin/Native drops support for Windows 7, we should investigate moving to the ICU.

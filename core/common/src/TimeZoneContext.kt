@@ -18,6 +18,7 @@ import kotlinx.datetime.internal.MyJvmDefaultWithoutCompatibility
  * for example, `Europe/Berlin` or `America/Los_Angeles`.
  */
 @MyJvmDefaultWithoutCompatibility
+@SubclassOptInRequired(ExperimentalForInheritanceTimeZoneApi::class)
 public interface TimeZoneDatabase {
     /**
      * Returns the time zone identified by the provided [id].
@@ -96,6 +97,7 @@ public interface TimeZoneIdProvider {
  * even when the [TimeZoneDatabase] does not recognize the timezone identifier.
  */
 @MyJvmDefaultWithoutCompatibility
+@SubclassOptInRequired(ExperimentalForInheritanceTimeZoneApi::class)
 public interface TimeZoneContext: TimeZoneDatabase, TimeZoneIdProvider {
     /**
      * Get the current time zone.
@@ -116,6 +118,7 @@ public interface TimeZoneContext: TimeZoneDatabase, TimeZoneIdProvider {
      * of either a [TimeZoneDatabase] or a [TimeZoneIdProvider] instance.
      * When writing library code, this is a strict requirement.
      */
+    @OptIn(ExperimentalForInheritanceTimeZoneApi::class)
     public object System: TimeZoneContext {
         /**
          * Returns the time zone identified by the provided [id].

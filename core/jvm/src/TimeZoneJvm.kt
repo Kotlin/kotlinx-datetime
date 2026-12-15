@@ -38,6 +38,7 @@ public actual fun LocalDateTime.toInstant(timeZone: TimeZone, youShallNotPass: O
 public actual fun LocalDateTime.toInstant(offset: UtcOffset): Instant =
     Instant.fromEpochSeconds(this.value.toEpochSecond(offset.zoneOffset), this.nanosecond)
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal class JvmTimeZone(@JvmField val actualZoneId: ZoneId) : TimeZone() {
     override val id: String
         get() = actualZoneId.id

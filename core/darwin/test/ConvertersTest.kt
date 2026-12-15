@@ -14,6 +14,7 @@ import kotlin.test.*
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+@OptIn(ExperimentalDateTimeApi::class)
 class ConvertersTest {
 
     private val isoCalendar = NSCalendar.calendarWithIdentifier(NSCalendarIdentifierISO8601)!!

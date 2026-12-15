@@ -1,3 +1,4 @@
+@file:OptIn(ExperimentalTransitionHandlerApi::class)
 package kotlinx.datetime
 
 import kotlin.time.Instant
@@ -24,6 +25,7 @@ import kotlin.time.Instant
  *  * If there are two possible instants, choose the earlier one.
  *  * If there is a gap, go back by the gap duration.
  *  */
+ * @OptIn(ExperimentalTransitionHandlerApi::class)
  * val RESOLVE_TO_EARLIER = object: TransitionHandler {
  *     override fun resolveDateTime(
  *         dateTime: LocalDateTime,
@@ -63,6 +65,7 @@ public interface TransitionHandler {
      * - [transition] is equal to the result of [TimeZone.offsetInfoFor] for [dateTime]
      *   in the implied time zone.
      */
+    @ExperimentalTransitionHandlerApi
     public fun resolveDateTime(
         dateTime: LocalDateTime,
         transition: LocalDateTimeOffsetInfo.Transition,

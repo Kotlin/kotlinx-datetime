@@ -5,10 +5,7 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.TimeZoneIdProvider
-import kotlinx.datetime.IllegalTimeZoneException
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.*
 
 @RequiresOptIn
 internal annotation class InternalDateTimeApi
@@ -27,7 +24,7 @@ private var timeZonesProvider: TimeZoneDatabase? = null
 
 internal actual fun currentSystemDefaultTimeZone(): TimeZone = TimeZone.UTC
 
-@OptIn(InternalDateTimeApi::class)
+@OptIn(InternalDateTimeApi::class, ExperimentalForInheritanceTimeZoneApi::class)
 internal actual val timeZoneDatabaseImpl: TimeZoneDatabase = object: TimeZoneDatabase {
     override fun get(id: String): TimeZone {
         val provider = timeZonesProvider

@@ -9,9 +9,9 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.*
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 private class TzdbBionic(private val rules: Map<String, Entry>) : TimeZoneDatabase {
     override fun getOrNull(id: String): TimeZone? = rules[id]?.readRules()?.let { RuleBasedTimeZone(it, id, this) }
 

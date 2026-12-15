@@ -202,6 +202,15 @@ public final class kotlinx/datetime/DayOfWeekKt {
 	public static final fun getIsoDayNumber (Lkotlinx/datetime/DayOfWeek;)I
 }
 
+public abstract interface annotation class kotlinx/datetime/ExperimentalDateTimeApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class kotlinx/datetime/ExperimentalForInheritanceTimeZoneApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class kotlinx/datetime/ExperimentalTransitionHandlerApi : java/lang/annotation/Annotation {
+}
+
 public final class kotlinx/datetime/FixedOffsetTimeZone : kotlinx/datetime/TimeZone {
 	public static final field Companion Lkotlinx/datetime/FixedOffsetTimeZone$Companion;
 	public fun <init> (Lkotlinx/datetime/UtcOffset;)V

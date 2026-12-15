@@ -6,15 +6,14 @@
 @file:OptIn(ExperimentalForeignApi::class)
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.IllegalTimeZoneException
-import kotlinx.datetime.TimeZoneDatabase
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.*
 import kotlinx.cinterop.*
 import platform.posix.*
 
 internal fun TzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDatabase =
     CachingTimezoneDatabase(RawTzdbOnFilesystem(defaultTzdbPath))
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 private class CachingTimezoneDatabase(private val inner: TimeZoneDatabase): TimeZoneDatabase {
     /** Note: some time zones reuse the exact same file data, and recognizing that could save some CPU time and RAM.
     To that end, we *could* add an additional inode->TimeZoneRules cache--if not for the Apple requirement
@@ -78,6 +77,7 @@ private class CachingTimezoneDatabase(private val inner: TimeZoneDatabase): Time
     }
 }
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 private class RawTzdbOnFilesystem(defaultTzdbPath: Path? = null): TimeZoneDatabase {
     internal val tzdbPath = tzdbPaths(defaultTzdbPath).find { path ->
         tabPaths.any { path.containsFile(it) }

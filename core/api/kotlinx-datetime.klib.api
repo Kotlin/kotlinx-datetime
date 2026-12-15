@@ -11,6 +11,18 @@ open annotation class kotlinx.datetime.format/FormatStringsInDatetimeFormats : k
     constructor <init>() // kotlinx.datetime.format/FormatStringsInDatetimeFormats.<init>|<init>(){}[0]
 }
 
+open annotation class kotlinx.datetime/ExperimentalDateTimeApi : kotlin/Annotation { // kotlinx.datetime/ExperimentalDateTimeApi|null[0]
+    constructor <init>() // kotlinx.datetime/ExperimentalDateTimeApi.<init>|<init>(){}[0]
+}
+
+open annotation class kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi : kotlin/Annotation { // kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi|null[0]
+    constructor <init>() // kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi.<init>|<init>(){}[0]
+}
+
+open annotation class kotlinx.datetime/ExperimentalTransitionHandlerApi : kotlin/Annotation { // kotlinx.datetime/ExperimentalTransitionHandlerApi|null[0]
+    constructor <init>() // kotlinx.datetime/ExperimentalTransitionHandlerApi.<init>|<init>(){}[0]
+}
+
 final enum class kotlinx.datetime.format/AmPmMarker : kotlin/Enum<kotlinx.datetime.format/AmPmMarker> { // kotlinx.datetime.format/AmPmMarker|null[0]
     enum entry AM // kotlinx.datetime.format/AmPmMarker.AM|null[0]
     enum entry PM // kotlinx.datetime.format/AmPmMarker.PM|null[0]

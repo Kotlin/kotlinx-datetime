@@ -20,6 +20,7 @@ public val TimeZoneContext.Companion.Bundled: BundledTimeZoneContext
  * This [TimeZoneContext] is a drop-in replacement for [TimeZoneContext.System] for cases where
  * the system timezone database is likely outdated.
  */
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 public object BundledTimeZoneContext : TimeZoneContext {
     /**
      * Returns the time zone identified by the provided [id].
@@ -92,6 +93,7 @@ public object BundledTimeZoneContext : TimeZoneContext {
 private val impl: TimeZoneDatabase = TimeZoneDatabaseWrapperWithFixedOffsetTimeZones(RawBundledTimeZoneDatabase)
 
 @Suppress("INVISIBLE_REFERENCE")
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal object RawBundledTimeZoneDatabase: TimeZoneDatabase {
     override fun get(id: String): TimeZone = getOrNull(id)
         ?: throw IllegalTimeZoneException(

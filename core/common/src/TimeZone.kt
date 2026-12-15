@@ -66,6 +66,7 @@ import kotlin.time.Instant
  *
  * @sample kotlinx.datetime.test.samples.TimeZoneSamples.usage
  */
+@SubclassOptInRequired(ExperimentalForInheritanceTimeZoneApi::class)
 public abstract class TimeZone {
     /**
      * Returns the identifier string of the time zone.
@@ -310,6 +311,7 @@ public abstract class TimeZone {
  *
  * @sample kotlinx.datetime.test.samples.TimeZoneSamples.FixedOffsetTimeZoneSamples.casting
  */
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 public class FixedOffsetTimeZone internal constructor(
     /**
      * The constant offset from UTC that this time zone has.
@@ -603,6 +605,7 @@ public fun LocalDateTime.toInstant(
             "The supplied UTC offset $utcOffset did not match any of the offset " +
                 "surrounding the transition $offsetInfo at $this in the time zone $timeZone"
         }
+        @OptIn(ExperimentalTransitionHandlerApi::class)
         onTransition.resolveDateTime(
             dateTime = this,
             transition = offsetInfo,
@@ -731,6 +734,7 @@ internal fun localDateTimeToInstantLenient(
         } else {
             null
         }
+        @OptIn(ExperimentalTransitionHandlerApi::class)
         handler.resolveDateTime(dateTime, offsetInfo, actualPreferred)
     }
 }
