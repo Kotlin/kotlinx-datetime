@@ -227,4 +227,4 @@ object KotlinUserProjectUtilities {
 }
 
 private val kupLogger: Logger = Logging.getLogger("KotlinUserProjectInfraLogger")
-private fun kupLog(message: String) { kupLogger.lifecycle("[KUP infra] $message") }
+private fun kupLog(message: String) { kupLogger.info("[KUP infra] $message") }
