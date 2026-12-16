@@ -18,7 +18,7 @@ repositories {
     val kupArtifactsRepoURL = providers.gradleProperty("kotlin_repo_url").orNull
     if (kupArtifactsRepoURL != null) {
         maven(kupArtifactsRepoURL)
-        logger.lifecycle("[KUP infra] Added '$kupArtifactsRepoURL' as a Maven repo to ':buildSrc'")
+        logger.info("[KUP infra] Added '$kupArtifactsRepoURL' as a Maven repo to ':buildSrc'")
     }
 }
 
@@ -40,7 +40,7 @@ val Project.kotlinVersion: String by lazy {
             }
             properties.getProperty("defaultKotlinVersion")
         }
-    logger.lifecycle("[KUP infra] Set Kotlin distribution version to '$kotlinVersion'")
+    logger.info("[KUP infra] Set Kotlin distribution version to '$kotlinVersion'")
     kotlinVersion
 }
 
