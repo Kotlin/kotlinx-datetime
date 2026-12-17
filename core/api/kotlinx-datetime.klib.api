@@ -11,10 +11,6 @@ open annotation class kotlinx.datetime.format/FormatStringsInDatetimeFormats : k
     constructor <init>() // kotlinx.datetime.format/FormatStringsInDatetimeFormats.<init>|<init>(){}[0]
 }
 
-open annotation class kotlinx.datetime/ExperimentalDateTimeApi : kotlin/Annotation { // kotlinx.datetime/ExperimentalDateTimeApi|null[0]
-    constructor <init>() // kotlinx.datetime/ExperimentalDateTimeApi.<init>|<init>(){}[0]
-}
-
 open annotation class kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi : kotlin/Annotation { // kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi|null[0]
     constructor <init>() // kotlinx.datetime/ExperimentalForInheritanceTimeZoneApi.<init>|<init>(){}[0]
 }

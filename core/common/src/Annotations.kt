@@ -1,36 +1,6 @@
 package kotlinx.datetime
 
 /**
- * Marker for experimental `kotlinx-datetime` API entries that may be removed or arbitrarily changed in the future.
- *
- * It is not recommended to use API entries marked with this from libraries.
- * Whereas it is often possible to provide graceful migration for client code and ensure minimal source compatibility
- * breakage,
- * when a library depends on an API that gets changed or removed,
- * the only recourse may be to recompile the library and publish a new version.
- */
-@MustBeDocumented
-@Retention(value = AnnotationRetention.BINARY)
-@Target(
-    AnnotationTarget.CLASS,
-    AnnotationTarget.ANNOTATION_CLASS,
-    AnnotationTarget.PROPERTY,
-    AnnotationTarget.FIELD,
-    AnnotationTarget.LOCAL_VARIABLE,
-    AnnotationTarget.VALUE_PARAMETER,
-    AnnotationTarget.CONSTRUCTOR,
-    AnnotationTarget.FUNCTION,
-    AnnotationTarget.PROPERTY_GETTER,
-    AnnotationTarget.PROPERTY_SETTER,
-    AnnotationTarget.TYPEALIAS
-)
-@RequiresOptIn(
-    level = RequiresOptIn.Level.WARNING,
-    message = "This kotlinx-datetime API is experimental and may be removed or changed arbitrarily in the future."
-)
-public annotation class ExperimentalDateTimeApi
-
-/**
  * Marker for [TimeZone]-related interfaces and open classes whose custom implementations may break in the future.
  *
  * Using an instance of a class or an interface marked with this annotation should be stable;
