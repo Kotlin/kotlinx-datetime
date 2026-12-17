@@ -12,12 +12,7 @@ import kotlin.time.Instant
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(
-    UnsafeNumber::class,
-    ExperimentalForeignApi::class,
-    ExperimentalForInheritanceTimeZoneApi::class,
-    ExperimentalDateTimeApi::class,
-)
+@OptIn(UnsafeNumber::class, ExperimentalForeignApi::class, ExperimentalForInheritanceTimeZoneApi::class)
 internal class DarwinTimeZone(private val nsTimeZone: NSTimeZone, override val id: String) : TimeZone() {
 
     override fun offsetAt(instant: Instant): UtcOffset =

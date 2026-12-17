@@ -18,9 +18,9 @@ import kotlin.time.Instant
  * The conversion is lossy: Darwin uses millisecond precision to represent dates, and [Instant] allows for nanosecond
  * resolution.
  *
- * This method is experimental and will be removed once the standard library starts providing it.
+ * This method will be removed once the standard library starts providing it.
  */
-@ExperimentalDateTimeApi
+@Suppress("INVISIBLE_REFERENCE") @kotlin.internal.LowPriorityInOverloadResolution // in case `kotlin.time` adopts it
 public fun Instant.toNSDate(): NSDate {
     val secs = epochSeconds * 1.0 + nanosecondsOfSecond / 1.0e9
     if (secs < NSDate.distantPast.timeIntervalSince1970 || secs > NSDate.distantFuture.timeIntervalSince1970) {
@@ -31,7 +31,6 @@ public fun Instant.toNSDate(): NSDate {
 
 @PublishedApi
 @Suppress("DEPRECATION_ERROR")
-@ExperimentalDateTimeApi
 internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toNSDate()
 
 /**
@@ -42,9 +41,9 @@ internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toN
  * For example, if the [NSDate] only has millisecond or microsecond precision logically,
  * due to conversion artifacts in [Double] values, the result may include non-zero nanoseconds.
  *
- * This method is experimental and will be removed once the standard library starts providing it.
+ * This method will be removed once the standard library starts providing it.
  */
-@ExperimentalDateTimeApi
+@Suppress("INVISIBLE_REFERENCE") @kotlin.internal.LowPriorityInOverloadResolution // in case `kotlin.time` adopts it
 public fun NSDate.toKotlinInstant(): Instant {
     val secs = timeIntervalSince1970()
     val fullSeconds = secs.toLong()
@@ -55,7 +54,6 @@ public fun NSDate.toKotlinInstant(): Instant {
 @PublishedApi
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE", "DEPRECATION_ERROR")
 @kotlin.internal.LowPriorityInOverloadResolution
-@ExperimentalDateTimeApi
 internal fun NSDate.toKotlinInstant(youShallNotPass: OverloadMarker = OverloadMarker.INSTANCE): Instant =
     toKotlinInstant()
 
