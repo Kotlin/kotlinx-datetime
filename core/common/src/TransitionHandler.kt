@@ -52,6 +52,7 @@ import kotlin.time.Instant
  * Instead, they can be passed as parameters to `kotlinx-datetime` functions such as
  * [LocalDateTime.toInstant] or calendar-based arithmetic operations on [Instant].
  */
+@SubclassOptInRequired(ExperimentalTransitionHandlerApi::class)
 public interface TransitionHandler {
     /**
      * Calculates the [Instant] corresponding to the given [dateTime].

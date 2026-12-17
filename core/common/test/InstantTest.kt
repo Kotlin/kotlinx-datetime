@@ -124,8 +124,8 @@ class InstantTest {
 
     @Test
     fun instantArithmeticRethrowsFailingTransitionHandlerExceptions() {
+        @OptIn(ExperimentalTransitionHandlerApi::class)
         class MyHandler(val predefinedException: Throwable): TransitionHandler {
-            @OptIn(ExperimentalTransitionHandlerApi::class)
             override fun resolveDateTime(
                 dateTime: LocalDateTime,
                 transition: LocalDateTimeOffsetInfo.Transition,
