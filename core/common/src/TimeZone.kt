@@ -66,7 +66,7 @@ import kotlin.time.Instant
  *
  * @sample kotlinx.datetime.test.samples.TimeZoneSamples.usage
  */
-public abstract class TimeZone internal constructor() {
+public abstract class TimeZone {
     /**
      * Returns the identifier string of the time zone.
      *
