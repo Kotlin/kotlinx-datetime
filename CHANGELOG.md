@@ -1,5 +1,72 @@
 # CHANGELOG
 
+## 0.9.0
+
+### General
+
+* Kotlin was updated to version 2.3.21.
+* Marked the API for the [unused value checker](https://kotlinlang.org/docs/unused-return-value-checker.html) ([#661](https://github.com/Kotlin/kotlinx-datetime/pull/661)).
+* Added context-parameter based versions of `TimeZone`-related functions ([#638](https://github.com/Kotlin/kotlinx-datetime/pull/638)).
+* Advanced deprecations, breaking binary compatibility with 0.6.x and earlier versions ([#671](https://github.com/Kotlin/kotlinx-datetime/pull/671)).
+* Marked the APIs we have low confidence in as experimental ([#691](https://github.com/Kotlin/kotlinx-datetime/pull/691)).
+
+### Timezone rework
+
+This release includes a full rework of timezone APIs.
+
+In previous releases, the functions `TimeZone.of(identifier)` and `TimeZone.currentSystemDefault()` available on the `TimeZone` companion object were the primary ways of obtaining `TimeZone` objects.
+This release deprecates them in favor of a set of APIs promoting the dependency-injection style.
+Now, it is possible to choose among sources of timezone data in the form of `TimeZoneContext` implementations, as well as define custom ones.
+
+The only timezone information source available out of the box is `TimeZoneContext.System`.
+`TimeZoneContext.System.get(identifier)` behaves identically to the deprecated `TimeZone.of(identifier)`, and `TimeZoneContext.System.currentTimeZone()` replaces `TimeZone.currentSystemDefault()`.
+The recommended migration path is not to search-and-replace the methods of the `TimeZone` companion object with the corresponding `TimeZoneContext.System` methods but instead to propagate a `TimeZoneContext` context through dependency injection to support choosing among timezone data sources and setting custom ones for testing.
+
+A separate artifact called `kotlinx-datetime-zoneinfo` supplies `TimeZoneContext.Bundled`.
+It is recommended in scenarios where an application needs to access accurate and up-to-date timezone data even on systems with outdated timezone databases.
+
+The `TimeZone` class is now open for inheritance, too, and its API was adjusted to accommodate potentially having more than one timezone data source in the program.
+In particular, this involves a **breaking change**: `timeZone.toString()` used to return `timeZone.id`, but now, it will also include the diagnostic information needed to identify the time zone in a program.
+
+Changes by pull requests:
+* Introduced `TimeZoneContext`, `TimeZoneDatabase`, and `TimeZoneIdProvider`, as well as `TimeZoneContext.System` and `TimeZoneContext.Bundled` ([#610](https://github.com/Kotlin/kotlinx-datetime/pull/610)).
+* Clarified the conceptual model of `TimeZone` and opened it for inheriting ([#642](https://github.com/Kotlin/kotlinx-datetime/pull/642), [#681](https://github.com/Kotlin/kotlinx-datetime/pull/681), [#690](https://github.com/Kotlin/kotlinx-datetime/pull/690)).
+* **Breaking**: modified timezone databases to only return `FixedOffsetTimeZone` for the predefined sets of identifiers on all platforms ([#680](https://github.com/Kotlin/kotlinx-datetime/pull/680)).
+* **Breaking**: modified `TimeZone.toString` to include the timezone database data ([#679](https://github.com/Kotlin/kotlinx-datetime/pull/679)).
+* Added `TimeZone.standardOffsetAt` ([#557](https://github.com/Kotlin/kotlinx-datetime/issues/557)).
+* Added `TimeZone.transitionsAfter` and `.transitionsBefore` ([#461](https://github.com/Kotlin/kotlinx-datetime/issues/461)).
+
+### Transition handling rework
+
+In previous releases, when searching for an `Instant` corresponding to a `LocalDateTime`, `kotlinx-datetime` took an opinionated approach in cases where the `LocalDateTime` was nonexistent or ambiguous in the given time zone.
+For example, if clocks moved directly from `02:00` to `03:00` on a given day, no `Instant` inherently corresponds to the time `02:15`, and if clocks moved from `03:00` to `02:00`, then there were two moments when `02:15` was displayed on the clock.
+`kotlinx-datetime` attempted to silently adjust the inputs to ensure a reasonable result.
+
+Now, `fun LocalDateTime.toInstant` requires explicitly specifying the strategy for handling timezone transitions in the form of a `TransitionHandler` object.
+
+In addition, all operations that involve implicitly converting a `LocalDateTime` to an `Instant` allow specifying a `TransitionHandler` for use cases where more control is required.
+That includes:
+* `Instant.periodUntil`.
+* `Instant.until` with date-based `DateTimeUnit` values.
+* `Instant.plus` or `.minus` with `DateTimePeriod`.
+* `Instant.plus` or `.minus` with date-based `DateTimeUnit` values.
+
+The pull request with the change is [#626](https://github.com/Kotlin/kotlinx-datetime/pull/626).
+
+### Other
+
+Breaking changes not listed in sections above:
+
+* `TimeSource.asClock` was deprecated in favor of the same function in `kotlin.time` ([#558](https://github.com/Kotlin/kotlinx-datetime/pull/558)). Thanks, @hfhbd!
+
+Tweaks and fixes:
+
+* Hardened protections against broken timezone names on Kotlin/Native on Apple targets and Linux ([#676](https://github.com/Kotlin/kotlinx-datetime/pull/676)).
+* Implemented caching of `TimeZone` data on Kotlin/Native on Apple targets and Linux, avoiding excessive disk reads ([#676](https://github.com/Kotlin/kotlinx-datetime/pull/676)).
+* Fixed the dependency on `@js-joda/core` forbidding versions newer than 3.2.0 ([#627](https://github.com/Kotlin/kotlinx-datetime/issues/627)).
+* Fixed `kotlinx-datetime-zoneinfo` returning wrong results for `Instant` values after 2038 ([#667](https://github.com/Kotlin/kotlinx-datetime/pull/667)).
+* Fixed various corner cases reported by LLM-assisted contributors.
+
 ## 0.8.0
 
 Breaking changes:
