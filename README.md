@@ -1,9 +1,9 @@
 # kotlinx-datetime
 
-[![Kotlin Alpha](https://kotl.in/badges/alpha.svg)](https://kotlinlang.org/docs/components-stability.html)
+[![Kotlin Beta](https://kotl.in/badges/beta.svg)](https://kotlinlang.org/docs/components-stability.html)
 [![JetBrains official project](https://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![GitHub license](https://img.shields.io/badge/license-Apache%20License%202.0-blue.svg?style=flat)](http://www.apache.org/licenses/LICENSE-2.0)
-[![Maven Central](https://img.shields.io/maven-central/v/org.jetbrains.kotlinx/kotlinx-datetime?filter=0.8.0)](https://search.maven.org/search?q=g:org.jetbrains.kotlinx%20AND%20a:kotlinx-datetime)
+[![Maven Central](https://img.shields.io/maven-central/v/org.jetbrains.kotlinx/kotlinx-datetime?filter=0.9.0)](https://search.maven.org/search?q=g:org.jetbrains.kotlinx%20AND%20a:kotlinx-datetime)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.3.21-blue.svg?logo=kotlin)](http://kotlinlang.org)
 [![KDoc link](https://img.shields.io/badge/API_reference-KDoc-blue)](https://kotlinlang.org/api/kotlinx-datetime/)
 [![Slack channel](https://img.shields.io/badge/chat-slack-blue.svg?logo=slack)](https://kotlinlang.slack.com/messages/kotlinx-datetime/)
@@ -483,7 +483,7 @@ kotlin {
     sourceSets {
         commonMain {
              dependencies {
-                 implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
+                 implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.0")
              }
         }
     }
@@ -494,7 +494,7 @@ kotlin {
 
 ```groovy
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.0")
 }
 ```
 
@@ -515,8 +515,8 @@ kotlin {
         commonMain {
             dependencies {
                 // 2026f is the most recent release of the IANA timezone database,
-                // 0.8.0 is `kotlinx-datetime` version
-                implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.8.0")
+                // 0.9.0 is `kotlinx-datetime` version
+                implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.0")
             }
         }
     }
@@ -632,7 +632,7 @@ kotlin {
     sourceSets {
         val wasmWasiMain by getting {
             dependencies {
-                implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.8.0")
+                implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.0")
             }
         }
     }
@@ -652,7 +652,7 @@ Add a dependency to the `<dependencies>` element. Note that you need to use the 
 <dependency>
     <groupId>org.jetbrains.kotlinx</groupId>
     <artifactId>kotlinx-datetime-jvm</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
 </dependency>
 ```
 

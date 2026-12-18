@@ -214,7 +214,7 @@ versions as well.
    - In the `Changes` tab, select the build branch `tzdb-<tzdb_tag>`.
    - In the `Parameters` tab, set the parameters:
      * `Version` to the latest published `kotlinx-datetime` version.
-       Example: `0.8.0`.
+       Example: `0.9.0`.
      * `Artifacts to publish` to `zoneinfo only`.
 
 3. Wait for the `Deployment/Upload deployment to central portal` task to finish:
@@ -223,7 +223,7 @@ versions as well.
 4. Click on the completed `Deployment/Upload deployment to central portal`
    build, check its `Artifacts` tab, the `deployment-<version>.zip` archive
    (where `<version>` is the latest published `kotlinx-datetime` version,
-   e.g. `0.8.0`).
+   e.g. `0.9.0`).
    It should contain the zoneinfo `<tzdb_tag>-spi.<version>` and nothing else.
    If this matches, approve the build in `Deployment/Publish deployment`:
    <https://teamcity.jetbrains.com/buildConfiguration/KotlinTools_KotlinxDatetime_Deploy_Publish>.
