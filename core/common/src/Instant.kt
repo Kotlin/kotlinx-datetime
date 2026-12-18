@@ -71,25 +71,29 @@ public fun Instant.Companion.parse(
 // Added after 0.8.0
 public fun Instant.plus(
     period: DateTimePeriod, timeZone: TimeZone, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
-): Instant = with(period) {
+): Instant = plusPeriod(period.totalMonths, period.days.toLong(), period.totalNanoseconds, timeZone, onTransition)
+
+private fun Instant.plusPeriod(
+    totalMonths: Long, days: Long, totalNanoseconds: Long, timeZone: TimeZone, onTransition: TransitionHandler
+): Instant {
     val initialOffset = offsetIn(timeZone)
     val ldtPlusDate = try {
         toLocalDateTimeFailing(initialOffset)
             .run { if (totalMonths != 0L) { plus(totalMonths, DateTimeUnit.MONTH) } else { this } }
-            .run { if (days != 0) { this.plus(days, DateTimeUnit.DAY) } else { this } }
+            .run { if (days != 0L) { this.plus(days, DateTimeUnit.DAY) } else { this } }
     } catch (e: IllegalArgumentException) {
         throw DateTimeArithmeticException("Boundaries of Instant exceeded when adding DateTimePeriod", e)
     }
     val instantBeforeAddingTimeBasedUnits = localDateTimeToInstantLenient(
         ldtPlusDate, timeZone, onTransition, preferred = initialOffset
     )
-    try {
+    return try {
         instantBeforeAddingTimeBasedUnits
             .run { if (totalNanoseconds != 0L) plus(totalNanoseconds.nanoseconds) else this }
     } catch (e: IllegalArgumentException) {
         throw DateTimeArithmeticException("Boundaries of Instant exceeded when adding DateTimePeriod", e)
-    }
-}.check(timeZone)
+    }.check(timeZone)
+}
 
 /**
  * Returns an instant that is the result of subtracting components of [DateTimePeriod] from this instant. The components
@@ -115,15 +119,15 @@ public fun Instant.plus(
 public fun Instant.minus(
     period: DateTimePeriod, timeZone: TimeZone, onTransition: TransitionHandler = TransitionHandler.USE_OFFSET_BEFORE
 ): Instant =
-    /* An overflow can happen for any component, but we are only worried about nanoseconds, as having an overflow in
-    any other component means that `plus` will throw due to the minimum value of the numeric type overflowing the
-    `Instant` limits. */
-    if (period.totalNanoseconds != Long.MIN_VALUE) {
-        val negatedPeriod = with(period) { buildDateTimePeriod(-totalMonths, -days, -totalNanoseconds) }
-        plus(negatedPeriod, timeZone, onTransition)
-    } else {
-        val negatedPeriod = with(period) { buildDateTimePeriod(-totalMonths, -days, -(totalNanoseconds+1)) }
-        plus(negatedPeriod, timeZone, onTransition).plus(1, DateTimeUnit.NANOSECOND)
+    with(period) {
+        // Widen before negating so that Int.MIN_VALUE days can be subtracted in one calendar operation.
+        val negatedDays = -days.toLong()
+        if (totalNanoseconds != Long.MIN_VALUE) {
+            plusPeriod(-totalMonths, negatedDays, -totalNanoseconds, timeZone, onTransition)
+        } else {
+            plusPeriod(-totalMonths, negatedDays, Long.MAX_VALUE, timeZone, onTransition)
+                .plus(1, DateTimeUnit.NANOSECOND)
+        }
     }
 
 /**
@@ -806,9 +810,6 @@ private fun Instant.check(zone: TimeZone): Instant = this@check.also {
 }
 
 private fun LocalDateTime.plus(value: Long, unit: DateTimeUnit.DateBased) =
-    date.plus(value, unit).atTime(time)
-
-private fun LocalDateTime.plus(value: Int, unit: DateTimeUnit.DateBased) =
     date.plus(value, unit).atTime(time)
 
 // BINARY COMPATIBILITY
