@@ -63,7 +63,7 @@ Tweaks and fixes:
 
 * Hardened protections against broken timezone names on Kotlin/Native on Apple targets and Linux ([#676](https://github.com/Kotlin/kotlinx-datetime/pull/676)).
 * Implemented caching of `TimeZone` data on Kotlin/Native on Apple targets and Linux, avoiding excessive disk reads ([#676](https://github.com/Kotlin/kotlinx-datetime/pull/676)).
-* Fixed the dependency on `@js-joda/core` forbidding versions newer than 3.2.0 ([#627](https://github.com/Kotlin/kotlinx-datetime/issues/627)).
+* Fixed the dependency on `@js-joda/core` unintentionally forbidding versions newer than 3.2.0 ([#627](https://github.com/Kotlin/kotlinx-datetime/issues/627)).
 * Fixed `kotlinx-datetime-zoneinfo` returning wrong results for `Instant` values after 2038 ([#667](https://github.com/Kotlin/kotlinx-datetime/pull/667)).
 * Fixed various corner cases reported by LLM-assisted contributors.
 
