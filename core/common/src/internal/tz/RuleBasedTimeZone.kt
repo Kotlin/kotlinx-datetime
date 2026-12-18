@@ -5,12 +5,10 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalDateTimeOffsetInfo
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.*
 import kotlin.time.Instant
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal class RuleBasedTimeZone(val rules: TimeZoneRules, override val id: String, val origin: Any) : TimeZone() {
     override fun offsetAt(instant: Instant): UtcOffset = rules.infoAtInstant(instant)
 

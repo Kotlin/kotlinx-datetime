@@ -17,7 +17,10 @@ import kotlin.time.Instant
  *
  * The conversion is lossy: Darwin uses millisecond precision to represent dates, and [Instant] allows for nanosecond
  * resolution.
+ *
+ * This method will be removed once the standard library starts providing it.
  */
+@Suppress("INVISIBLE_REFERENCE") @kotlin.internal.LowPriorityInOverloadResolution // in case `kotlin.time` adopts it
 public fun Instant.toNSDate(): NSDate {
     val secs = epochSeconds * 1.0 + nanosecondsOfSecond / 1.0e9
     if (secs < NSDate.distantPast.timeIntervalSince1970 || secs > NSDate.distantFuture.timeIntervalSince1970) {
@@ -37,7 +40,10 @@ internal fun kotlinx.datetime.Instant.toNSDate(): NSDate = toStdlibInstant().toN
  * This means that the results of this conversion may be imprecise.
  * For example, if the [NSDate] only has millisecond or microsecond precision logically,
  * due to conversion artifacts in [Double] values, the result may include non-zero nanoseconds.
+ *
+ * This method will be removed once the standard library starts providing it.
  */
+@Suppress("INVISIBLE_REFERENCE") @kotlin.internal.LowPriorityInOverloadResolution // in case `kotlin.time` adopts it
 public fun NSDate.toKotlinInstant(): Instant {
     val secs = timeIntervalSince1970()
     val fullSeconds = secs.toLong()

@@ -5,10 +5,7 @@
 
 package kotlinx.datetime.internal
 
-import kotlinx.datetime.FixedOffsetTimeZone
-import kotlinx.datetime.TimeZoneIdProvider
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneDatabase
+import kotlinx.datetime.*
 
 private val tzdbInRegistry = runCatching { TzdbInRegistry() }
 
@@ -24,6 +21,7 @@ internal actual fun currentSystemDefaultTimeZone(): TimeZone = with(currentSyste
     }
 }
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal actual val timeZoneDatabaseImpl: TimeZoneDatabase = object: TimeZoneDatabase {
     override fun get(id: String): TimeZone = tzdbInRegistry.getOrThrow().get(id)
     override fun getOrNull(id: String): TimeZone? = tzdbInRegistry.getOrThrow().getOrNull(id)

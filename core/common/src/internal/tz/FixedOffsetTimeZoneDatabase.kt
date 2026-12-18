@@ -8,6 +8,7 @@ package kotlinx.datetime.internal
 import kotlinx.datetime.*
 import kotlinx.datetime.format.*
 
+@OptIn(ExperimentalForInheritanceTimeZoneApi::class)
 internal class TimeZoneDatabaseWrapperWithFixedOffsetTimeZones(val inner: TimeZoneDatabase): TimeZoneDatabase {
     override fun get(id: String): TimeZone {
         return parseFixedOffsetTimeZone(
