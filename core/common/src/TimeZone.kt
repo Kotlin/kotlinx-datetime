@@ -555,6 +555,18 @@ public fun LocalDateTime.toInstant(
     onTransition: TransitionHandler, utcOffset: UtcOffset? = null
 ): Instant = toInstant(timeZone, onTransition, utcOffset)
 
+/** @suppress */
+// Added immediately deprecated in 0.9.0 as a migration helper for `class TimeZone { fun LocalDateTime.toInstant() }`
+@Deprecated(
+    "Explicitly pass a TransitionHandler to `toInstant` calls",
+    replaceWith = ReplaceWith("this.toInstant(TransitionHandler.USE_OFFSET_BEFORE)"),
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("INVISIBLE_REFERENCE")
+@kotlin.internal.LowPriorityInOverloadResolution
+context(timeZone: TimeZone)
+public fun LocalDateTime.toInstant(): Instant = toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
+
 /**
  * Returns an instant that corresponds to this civil datetime value in the specified [timeZone].
  *
