@@ -26,9 +26,9 @@ public object BundledTimeZoneContext : TimeZoneContext {
      * Returns the time zone identified by the provided [id].
      *
      * The supported variants of time zone identifiers:
-     * - `Z`, 'UTC', 'UT' or 'GMT' —
+     * - `Z`, `UTC`, `UT` or `GMT` —
      *   identifies the fixed-offset time zone [TimeZone.UTC],
-     * - a string starting with '+', '-', `UTC+`, `UTC-`, `UT+`, `UT-`, `GMT+`, `GMT-` —
+     * - a string starting with `+`, `-`, `UTC+`, `UTC-`, `UT+`, `UT-`, `GMT+`, `GMT-` —
      *   identifies the time zone with the fixed offset specified after `+` or `-`,
      * - all other strings are treated as region-based zone identifiers.
      *   In the IANA Time Zone Database (TZDB) which is used
@@ -86,6 +86,7 @@ public object BundledTimeZoneContext : TimeZoneContext {
         )
     }
 
+    /** @suppress */
     override fun toString(): String = "TimeZoneContext.Bundled"
 }
 
