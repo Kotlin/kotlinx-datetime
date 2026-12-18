@@ -94,6 +94,15 @@ class DateTimeFormatTest {
         }
     }
 
+    @Test
+    fun testAmPmMarkerRepresentation() {
+        val simple = DateTimeComponents.Format { amPmMarker("AM", "PM") }
+        assertEquals("""amPmMarker("AM", "PM")""", DateTimeFormat.formatAsKotlinBuilderDsl(simple))
+
+        val escaped = DateTimeComponents.Format { amPmMarker("a\"m", "p\\\$m") }
+        assertEquals($$"""amPmMarker("a\"m", "p\\\$m")""", DateTimeFormat.formatAsKotlinBuilderDsl(escaped))
+    }
+
     /**
      * Tests printing of a format that embeds some constants.
      */

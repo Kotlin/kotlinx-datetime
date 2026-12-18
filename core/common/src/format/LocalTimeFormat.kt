@@ -10,6 +10,7 @@ import kotlinx.datetime.DateTimeFormatException
 import kotlinx.datetime.internal.DecimalFraction
 import kotlinx.datetime.internal.format.*
 import kotlinx.datetime.internal.format.parser.Copyable
+import kotlinx.datetime.internal.toKotlinCode
 
 /**
  * The AM/PM marker that indicates whether the hour in range `1..12` is before or after noon.
@@ -168,7 +169,7 @@ private class AmPmMarkerDirective(private val amString: String, private val pmSt
 
     override val builderRepresentation: String
         get() =
-            "${DateTimeFormatBuilder.WithTime::amPmMarker.name}($amString, $pmString)"
+            "${DateTimeFormatBuilder.WithTime::amPmMarker.name}(${amString.toKotlinCode()}, ${pmString.toKotlinCode()})"
 
     override fun equals(other: Any?): Boolean =
         other is AmPmMarkerDirective && amString == other.amString && pmString == other.pmString
