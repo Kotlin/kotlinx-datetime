@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
-    id("kotlinx.team.infra") version "0.4.0-dev-88"
+    id("kotlinx.team.infra") version "0.4.0-dev-91"
     kotlin("multiplatform") apply false
     id("org.jetbrains.kotlinx.kover") version "0.9.8"
 }
