@@ -752,6 +752,7 @@ public final class kotlinx/datetime/Ser$Companion {
 
 public abstract class kotlinx/datetime/TimeZone {
 	public static final field Companion Lkotlinx/datetime/TimeZone$Companion;
+	public fun <init> ()V
 	public abstract fun equals (Ljava/lang/Object;)Z
 	public abstract fun getId ()Ljava/lang/String;
 	public abstract fun hashCode ()I

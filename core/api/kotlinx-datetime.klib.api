@@ -297,6 +297,8 @@ abstract class kotlinx.datetime.serializers/FormattedYearMonthSerializer : kotli
 }
 
 abstract class kotlinx.datetime/TimeZone { // kotlinx.datetime/TimeZone|null[0]
+    constructor <init>() // kotlinx.datetime/TimeZone.<init>|<init>(){}[0]
+
     abstract val id // kotlinx.datetime/TimeZone.id|{}id[0]
         abstract fun <get-id>(): kotlin/String // kotlinx.datetime/TimeZone.id.<get-id>|<get-id>(){}[0]
 
