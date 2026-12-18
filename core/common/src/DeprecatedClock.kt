@@ -18,6 +18,6 @@ package kotlinx.datetime
  */
 @Deprecated(
     "This type is deprecated in favor of `kotlin.time.Clock`.",
-    level = DeprecationLevel.WARNING,
+    level = DeprecationLevel.ERROR,
     replaceWith = ReplaceWith("kotlin.time.Clock", "kotlin.time.Clock"))
 public typealias Clock = kotlin.time.Clock
