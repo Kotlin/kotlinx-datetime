@@ -18,6 +18,6 @@ package kotlinx.datetime
  */
 @Deprecated(
     "This type is deprecated in favor of `kotlin.time.Instant`.",
-    level = DeprecationLevel.WARNING,
+    level = DeprecationLevel.ERROR,
     replaceWith = ReplaceWith("kotlin.time.Instant", "kotlin.time.Instant"))
 public typealias Instant = kotlin.time.Instant
