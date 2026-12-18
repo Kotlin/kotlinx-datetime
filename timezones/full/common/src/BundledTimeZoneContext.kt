@@ -39,7 +39,7 @@ public object BundledTimeZoneContext : TimeZoneContext {
      * It is guaranteed that passing any value from [availableZoneIds]
      * to this function will return a valid time zone.
      *
-     * The [standard offsets][standardOffsetAt] of the returned time zones are guaranteed to be defined,
+     * The [standard offsets][TimeZone.standardOffsetAt] of the returned time zones are guaranteed to be defined,
      * and negative DST is supported.
      *
      * @throws IllegalTimeZoneException if [id] has an invalid format or a time zone
