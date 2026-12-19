@@ -28,10 +28,7 @@ kotlin {
     tvosSimulatorArm64()
     tvosArm64()
     // Tier 3
-    androidNativeArm32()
-    androidNativeArm64()
-    androidNativeX86()
-    androidNativeX64()
+    androidNativeTargets(project)
     iosX64()
     mingwX64()
     watchosDeviceArm64()
