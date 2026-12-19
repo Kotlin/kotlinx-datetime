@@ -405,6 +405,8 @@ dokka {
     }
 
     dokkaSourceSets.configureEach {
+        includes.from("Module.md")
+
         val platform = name.dropLast(4)
         samples.from("$platform/test")
 
