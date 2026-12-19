@@ -10,7 +10,6 @@ package kotlinx.datetime
 
 import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.DateTimeFormat
-import kotlinx.datetime.internal.NANOS_PER_ONE
 import kotlinx.datetime.internal.multiplyAndDivide
 import kotlinx.datetime.serializers.InstantSerializer
 import kotlinx.serialization.Serializable
