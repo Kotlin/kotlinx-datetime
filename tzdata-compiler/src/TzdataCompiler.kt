@@ -38,9 +38,6 @@ struct tzhead {
 };
 */
 
-private const val TZ_MAX_TIMES: Int = 2000
-private const val TZ_MAX_CHARS: Int = 256
-private const val TZ_MAX_LEAPS: Int = 27 + 1
 
 // org.threeten.bp.chrono.IsoChronology#isLeapYear
 private fun isLeapYear(year: Int): Boolean {
@@ -100,7 +97,6 @@ private const val EPOCH_YEAR = 1970
 
 private typealias ZicType = Long
 
-private const val ZIC_MIN = ZicType.MIN_VALUE
 private const val ZIC_MAX = ZicType.MAX_VALUE
 private const val ZIC32_MIN = Int.MIN_VALUE
 private const val ZIC32_MAX = Int.MAX_VALUE
@@ -210,7 +206,6 @@ private sealed interface ZoneLineRules {
 
 private fun Char.isAsciiDigit() = this in '0'..'9'
 
-private const val PERCENT_Z_LEN_BOUND = "+995959".length
 
 private data class LeapTracker(
     var leapSeen: Boolean = false,
@@ -411,7 +406,6 @@ private data class U(
     )
 }
 
-private const val NO_MODE = -1
 
 /*
 ** Error handling
@@ -722,7 +716,6 @@ fun main(args: Array<String>) {
     }
 }
 
-private const val component_len_max = 14
 
 private fun componentcheck(
     name: String, componentStart: Int, componentEnd: Int
@@ -745,13 +738,8 @@ private fun componentcheck(
 
 private fun namecheck(name: String) {
     /* Benign characers in a portable file name. */
-    fun Char.isBenign(): Boolean =
-        this == '-' || this == '/' || this == '_' ||
-        this.isAsciiAlpha()
     /* Non-control chars in the POSIX portable character set,
        excluding the benign characters. */
-    fun Char.isPrintableAndNotBenign(): Boolean =
-        this in " !\"#$%&'()*+,.0123456789:;<=>?@[\\]^`{|}~"
     var lastComponentStart = 0
     for (ci in name.indices) {
         val c = name[ci]
