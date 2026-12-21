@@ -8,6 +8,7 @@
 
 package kotlinx.datetime
 
+import kotlinx.datetime.internal.SuppressAnimalSniffer
 import java.time.DateTimeException
 import java.time.ZoneId
 import java.time.zone.ZoneRulesProvider
@@ -149,6 +150,7 @@ private sealed interface ZoneVersionProvider {
     fun zoneRulesVersion(zoneId: ZoneId): String
 
     object ZoneRulesBasedProvider : ZoneVersionProvider {
+        @SuppressAnimalSniffer
         override fun zoneRulesVersion(zoneId: ZoneId): String =
             ZoneRulesProvider.getVersions(zoneId.id).keys.lastOrNull() ?: "unknown"
     }

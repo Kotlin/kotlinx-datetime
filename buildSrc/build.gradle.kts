@@ -22,6 +22,14 @@ repositories {
     }
 }
 
+// We don't have access to the properties defined in `gradle.properties` of the root project,
+// so we have to get them manually.
+val rootProjectProperties: Properties by lazy {
+    Properties().apply {
+        file("../gradle.properties").inputStream().use { load(it) }
+    }
+}
+
 // !! infrastructure for builds as a Kotlin user project
 /**
  * the value provided via the `kotlin_version` Gradle property if any
@@ -33,12 +41,7 @@ repositories {
 val Project.kotlinVersion: String by lazy {
     val kotlinVersion: String = providers.gradleProperty("kotlin_version").orNull
         ?: run {
-            // we don't have access to the properties defined in `gradle.properties` of the root project,
-            // so we have to get them manually
-            val properties = Properties().apply {
-                file("../gradle.properties").inputStream().use { load(it) }
-            }
-            properties.getProperty("defaultKotlinVersion")
+            rootProjectProperties.getProperty("defaultKotlinVersion")
         }
     logger.info("[KUP infra] Set Kotlin distribution version to '$kotlinVersion'")
     kotlinVersion
@@ -48,4 +51,5 @@ dependencies {
     fun gradlePlugin(id: String, version: String): String = "$id:$id.gradle.plugin:$version"
     implementation(gradlePlugin("org.jetbrains.kotlin.multiplatform", kotlinVersion))
     implementation(gradlePlugin("org.jetbrains.kotlin.plugin.serialization", kotlinVersion))
+    implementation(gradlePlugin("ru.vyarus.animalsniffer", rootProjectProperties.getProperty("animalSnifferVersion")))
 }
