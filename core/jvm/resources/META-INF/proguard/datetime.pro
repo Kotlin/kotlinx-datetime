@@ -9,3 +9,4 @@
 # to depend on it.
 -dontwarn kotlinx.serialization.KSerializer
 -dontwarn kotlinx.serialization.Serializable
+-dontwarn java.time.zone.ZoneRulesProvider
