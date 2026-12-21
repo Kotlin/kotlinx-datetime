@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.9.1
+
+Tweaks and fixes:
+
+* Fixed issues with `TimeZone.toString` on Android: Proguard/R8 warning is suppressed, a hidden API is no longer used ([#701](https://github.com/Kotlin/kotlinx-datetime/pull/701)).
+
 ## 0.9.0
 
 ### General
