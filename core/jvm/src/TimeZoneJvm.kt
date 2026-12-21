@@ -103,7 +103,7 @@ internal class JvmTimeZone(@JvmField val actualZoneId: ZoneId) : TimeZone() {
     override fun hashCode(): Int = actualZoneId.hashCode()
 
     override fun toString(): String =
-        "$actualZoneId[JVM, version ${zoneVersionProvider.zoneRulesVersionSuffix(actualZoneId)}]"
+        "$actualZoneId[JVM, version ${zoneVersionProvider.zoneRulesVersion(actualZoneId)}]"
 }
 
 private val maxSafeInstantForTransitionProcessing: java.time.Instant by lazy {
@@ -114,14 +114,14 @@ private val maxSafeInstantForTransitionProcessing: java.time.Instant by lazy {
 private val zoneVersionProvider: ZoneVersionProvider by lazy {
     try {
         // On Android, ZoneRulesProvider.getVersions is a hidden API.
-        // We can call it, fail and then went to a fallback branch,
+        // We could call it, fail, and then go to a fallback branch,
         // but that would add an error to app's logs, so let's try to be more gentle here.
         val hasGetVersions = Class.forName("java.time.zone.ZoneRulesProvider")
             .declaredMethods.any { it.name == "getVersions" }
         if (hasGetVersions) {
             ZoneVersionProvider.ZoneRulesBasedProvider
         } else {
-            // If we reached this point, ZoneRulesProvider exists, but is having no getVersion.
+            // If we reached this point, ZoneRulesProvider exists, but has no getVersions.
             // No way that happened on JVM, so we're almost certainly on Android.
             // Let's try one more time to get a reliable source of zone version.
             androidIcuTZDataVersionOrNull()?.let {
@@ -146,18 +146,18 @@ private fun androidIcuTZDataVersionOrNull(): String? {
 }
 
 private sealed interface ZoneVersionProvider {
-    fun zoneRulesVersionSuffix(zoneId: ZoneId): String?
+    fun zoneRulesVersion(zoneId: ZoneId): String
 
     object ZoneRulesBasedProvider : ZoneVersionProvider {
-        override fun zoneRulesVersionSuffix(zoneId: ZoneId): String =
+        override fun zoneRulesVersion(zoneId: ZoneId): String =
             ZoneRulesProvider.getVersions(zoneId.id).keys.lastOrNull() ?: "unknown"
     }
 
     class FixedVersionProvider(val version: String) : ZoneVersionProvider {
-        override fun zoneRulesVersionSuffix(zoneId: ZoneId): String = " $version"
+        override fun zoneRulesVersion(zoneId: ZoneId): String = version
     }
 
     object FallbackProvider : ZoneVersionProvider {
-        override fun zoneRulesVersionSuffix(zoneId: ZoneId): String = "unavailable"
+        override fun zoneRulesVersion(zoneId: ZoneId): String = "unavailable"
     }
 }
