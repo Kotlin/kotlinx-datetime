@@ -10,13 +10,6 @@ import java.time.ZoneId
 import java.time.ZoneOffset as jtZoneOffset
 
 /**
- * Converts this [kotlinx.datetime.Instant][Instant] value to a [java.time.Instant][java.time.Instant] value.
- */
-@PublishedApi
-@Suppress("DEPRECATION_ERROR")
-internal fun Instant.toJavaInstant(): java.time.Instant = this.value
-
-/**
  * Converts this [kotlinx.datetime.LocalDateTime][LocalDateTime] value to a [java.time.LocalDateTime][java.time.LocalDateTime] value.
  */
 public fun LocalDateTime.toJavaLocalDateTime(): java.time.LocalDateTime = this.value
