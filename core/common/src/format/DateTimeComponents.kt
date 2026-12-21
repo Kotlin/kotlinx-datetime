@@ -260,15 +260,6 @@ public class DateTimeComponents internal constructor(internal val contents: Date
         year = year!! + ((instant.epochSeconds / SECONDS_PER_10000_YEARS) * 10000).toInt()
     }
 
-    @Suppress("DEPRECATION_ERROR")
-    @Deprecated("kotlinx.datetime.Instant is superseded by kotlin.time.Instant",
-        level = DeprecationLevel.ERROR,
-        replaceWith = ReplaceWith("this.setDateTimeOffset(instant.toStdlibInstant(), utcOffset)")
-    )
-    public fun setDateTimeOffset(instant: kotlinx.datetime.Instant, utcOffset: UtcOffset) {
-        setDateTimeOffset(instant.toStdlibInstant(), utcOffset)
-    }
-
     /**
      * Writes the contents of the specified [localDateTime] and [utcOffset] to this [DateTimeComponents].
      *
