@@ -11,7 +11,6 @@ package kotlinx.datetime
 import java.time.DateTimeException
 import java.time.ZoneId
 import java.time.zone.ZoneRulesProvider
-import java.time.ZoneOffset as jtZoneOffset
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
@@ -104,10 +103,61 @@ internal class JvmTimeZone(@JvmField val actualZoneId: ZoneId) : TimeZone() {
     override fun hashCode(): Int = actualZoneId.hashCode()
 
     override fun toString(): String =
-        "$actualZoneId[JVM, version ${ZoneRulesProvider.getVersions(actualZoneId.id).keys.lastOrNull()}]"
+        "$actualZoneId[JVM, version ${zoneVersionProvider.zoneRulesVersion(actualZoneId)}]"
 }
 
 private val maxSafeInstantForTransitionProcessing: java.time.Instant by lazy {
     java.time.LocalDateTime.MAX.toInstant(java.time.ZoneOffset.UTC)
         .minus(19, java.time.temporal.ChronoUnit.HOURS) // 18 hours is the max UTC offset, + one hour of leeway
+}
+
+private val zoneVersionProvider: ZoneVersionProvider by lazy {
+    try {
+        // On Android, ZoneRulesProvider.getVersions is a hidden API.
+        // We could call it, fail, and then go to a fallback branch,
+        // but that would add an error to app's logs, so let's try to be more gentle here.
+        val hasGetVersions = Class.forName("java.time.zone.ZoneRulesProvider")
+            .declaredMethods.any { it.name == "getVersions" }
+        if (hasGetVersions) {
+            ZoneVersionProvider.ZoneRulesBasedProvider
+        } else {
+            // If we reached this point, ZoneRulesProvider exists, but has no getVersions.
+            // No way that happened on JVM, so we're almost certainly on Android.
+            // Let's try one more time to get a reliable source of zone version.
+            androidIcuTZDataVersionOrNull()?.let {
+                ZoneVersionProvider.FixedVersionProvider(it)
+            } ?: ZoneVersionProvider.FallbackProvider
+        }
+    } catch (_: Throwable) {
+        ZoneVersionProvider.FallbackProvider
+    }
+}
+
+private fun androidIcuTZDataVersionOrNull(): String? {
+    return try {
+        // android.icu.util.TimeZone getTZDataVersion
+        // The returned value does not change after the first call, so it's safe to cache it.
+        Class.forName("android.icu.util.TimeZone")
+            .getDeclaredMethod("getTZDataVersion")
+            .invoke(null)?.toString()
+    } catch (_: Throwable) {
+        null
+    }
+}
+
+private sealed interface ZoneVersionProvider {
+    fun zoneRulesVersion(zoneId: ZoneId): String
+
+    object ZoneRulesBasedProvider : ZoneVersionProvider {
+        override fun zoneRulesVersion(zoneId: ZoneId): String =
+            ZoneRulesProvider.getVersions(zoneId.id).keys.lastOrNull() ?: "unknown"
+    }
+
+    class FixedVersionProvider(val version: String) : ZoneVersionProvider {
+        override fun zoneRulesVersion(zoneId: ZoneId): String = version
+    }
+
+    object FallbackProvider : ZoneVersionProvider {
+        override fun zoneRulesVersion(zoneId: ZoneId): String = "unavailable"
+    }
 }
