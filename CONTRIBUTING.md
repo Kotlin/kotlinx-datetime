@@ -8,6 +8,7 @@ the library doesn't cover well or at all.
 Bug reports, feature requests, usability complaints, quality-of-life
 suggestions are all welcome!
 Submit issues [here](https://github.com/Kotlin/kotlinx-datetime/issues).
+Check the [security policy](SECURITY.md) if you found a security vulnerability.
 
 Questions about usage and general inquiries are better suited for [StackOverflow](https://stackoverflow.com)
 or the `#kotlinx-datetime` channel in [KotlinLang Slack](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up).
