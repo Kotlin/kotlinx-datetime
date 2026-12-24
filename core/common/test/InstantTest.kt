@@ -23,6 +23,13 @@ import kotlin.time.TimeSource
 class InstantTest {
 
     @Test
+    fun subtractMinValueDays() {
+        val start = Instant.parse("2020-01-01T00:00:00Z")
+        val expected = start.plus(Int.MAX_VALUE.toLong() + 1, DateTimeUnit.DAY, TimeZone.UTC)
+        assertEquals(expected, start.minus(DatePeriod(days = Int.MIN_VALUE), TimeZone.UTC))
+    }
+
+    @Test
     fun testNow() {
         val instant = Clock.System.now()
         val millis = instant.toEpochMilliseconds()

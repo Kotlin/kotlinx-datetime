@@ -372,16 +372,7 @@ public fun Instant.plus(period: DateTimePeriod, timeZone: TimeZone): Instant =
     replaceWith = ReplaceWith("this.toStdlibInstant().minus(period, timeZone).toDeprecatedInstant()")
 )
 public fun Instant.minus(period: DateTimePeriod, timeZone: TimeZone): Instant =
-    /* An overflow can happen for any component, but we are only worried about nanoseconds, as having an overflow in
-    any other component means that `plus` will throw due to the minimum value of the numeric type overflowing the
-    `Instant` limits. */
-    if (period.totalNanoseconds != Long.MIN_VALUE) {
-        val negatedPeriod = with(period) { buildDateTimePeriod(-totalMonths, -days, -totalNanoseconds) }
-        plus(negatedPeriod, timeZone)
-    } else {
-        val negatedPeriod = with(period) { buildDateTimePeriod(-totalMonths, -days, -(totalNanoseconds+1)) }
-        plus(negatedPeriod, timeZone).plus(1, DateTimeUnit.NANOSECOND)
-    }
+    toStdlibInstant().minus(period, timeZone).toDeprecatedInstant()
 
 /**
  * Returns a [DateTimePeriod] representing the difference between `this` and [other] instants.
