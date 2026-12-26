@@ -362,7 +362,7 @@ Similar operations with date units are provided for `LocalDate` type:
 
 - `LocalDate.plus(number, DateTimeUnit.DateBased)`
 - `LocalDate.plus(DatePeriod)`
-- `LocalDate.until(LocalDate, DateTimeUnit.DateBased)` and the shortcuts `yearsUntil`, `monthUntil`, `daysUntil`
+- `LocalDate.until(LocalDate, DateTimeUnit.DateBased)` and the shortcuts `yearsUntil`, `monthsUntil`, `daysUntil`
 - `LocalDate.periodUntil(LocalDate): DatePeriod` and `LocalDate.minus(LocalDate): DatePeriod`
 
 Notice that, instead of the general `DateTimeUnit` and `DateTimePeriod` types, we're using their subtypes
